@@ -22,7 +22,7 @@ INSTALLED_APPS = [
     'corsheaders',
 
     # Local apps
-    # 'apps.myapp',
+    'apps.music',
 ]
 
 MIDDLEWARE = [
