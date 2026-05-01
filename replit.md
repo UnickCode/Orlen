@@ -30,26 +30,45 @@ See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and pa
 
 Located at `artifacts/django-backend/`. Runs on **port 8000**.
 
+### Stack
 - **Framework**: Django 5.2 + Django REST Framework 3.17
-- **Database**: SQLite (default) — swap to PostgreSQL via `DATABASES` in `core/settings.py`
-- **CORS**: `django-cors-headers` enabled (all origins in DEBUG mode)
-- **Workflow**: `Django Backend` — `cd artifacts/django-backend && python manage.py runserver 0.0.0.0:8000`
+- **Database**: SQLite (local) / PostgreSQL (production)
+- **CORS**: `django-cors-headers`
+- **Config**: `python-decouple` (reads from `.env`)
+- **Workflow**: `Django Backend`
 
-### Key endpoints
-- `GET /health/` — health check
-- `GET /api/` — API root with endpoint listing
-- `GET/POST /api/items/` — Items CRUD
-- `GET/PUT/PATCH/DELETE /api/items/<id>/` — single Item
-- `/admin/` — Django admin panel
+### Structure
+```
+artifacts/django-backend/
+├── config/
+│   ├── settings/
+│   │   ├── base.py          # Shared settings
+│   │   ├── local.py         # Dev overrides (DEBUG=True, CORS open)
+│   │   └── production.py    # Prod overrides (PostgreSQL, HTTPS)
+│   ├── urls.py              # Root URL config
+│   ├── wsgi.py
+│   └── asgi.py
+├── apps/                    # All Django apps go here
+├── requirements/
+│   ├── base.txt
+│   ├── local.txt
+│   └── production.txt
+├── templates/
+├── static/
+├── .env.example
+├── Makefile                 # Shortcuts: make run, migrate, superuser, startapp
+└── manage.py
+```
 
-### Django commands
-- `cd artifacts/django-backend && python manage.py makemigrations` — create migrations
-- `cd artifacts/django-backend && python manage.py migrate` — apply migrations
-- `cd artifacts/django-backend && python manage.py createsuperuser` — create admin user
-- `cd artifacts/django-backend && python manage.py shell` — interactive shell
+### Key commands (run from `artifacts/django-backend/`)
+- `python manage.py migrate` — apply migrations
+- `python manage.py makemigrations` — create migrations
+- `python manage.py createsuperuser` — create admin user
+- `python manage.py shell` — interactive shell
 
 ### Adding a new app
 ```bash
-cd artifacts/django-backend && python manage.py startapp <appname>
+cd artifacts/django-backend
+mkdir -p apps/myapp && python manage.py startapp myapp apps/myapp
 ```
-Then add `'<appname>'` to `INSTALLED_APPS` in `core/settings.py` and wire up its URLs in `core/urls.py`.
+Then add `'apps.myapp'` to `INSTALLED_APPS` in `config/settings/base.py` and wire URLs in `config/urls.py`.
