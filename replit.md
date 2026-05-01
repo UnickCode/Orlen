@@ -25,3 +25,31 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+
+## Django Backend
+
+Located at `artifacts/django-backend/`. Runs on **port 8000**.
+
+- **Framework**: Django 5.2 + Django REST Framework 3.17
+- **Database**: SQLite (default) — swap to PostgreSQL via `DATABASES` in `core/settings.py`
+- **CORS**: `django-cors-headers` enabled (all origins in DEBUG mode)
+- **Workflow**: `Django Backend` — `cd artifacts/django-backend && python manage.py runserver 0.0.0.0:8000`
+
+### Key endpoints
+- `GET /health/` — health check
+- `GET /api/` — API root with endpoint listing
+- `GET/POST /api/items/` — Items CRUD
+- `GET/PUT/PATCH/DELETE /api/items/<id>/` — single Item
+- `/admin/` — Django admin panel
+
+### Django commands
+- `cd artifacts/django-backend && python manage.py makemigrations` — create migrations
+- `cd artifacts/django-backend && python manage.py migrate` — apply migrations
+- `cd artifacts/django-backend && python manage.py createsuperuser` — create admin user
+- `cd artifacts/django-backend && python manage.py shell` — interactive shell
+
+### Adding a new app
+```bash
+cd artifacts/django-backend && python manage.py startapp <appname>
+```
+Then add `'<appname>'` to `INSTALLED_APPS` in `core/settings.py` and wire up its URLs in `core/urls.py`.
