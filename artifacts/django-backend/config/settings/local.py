@@ -27,3 +27,18 @@ CSRF_TRUSTED_ORIGINS = (
     [f'https://{d.strip()}' for d in _replit_domains.split(',') if d.strip()]
     + ['http://localhost:8000', 'http://127.0.0.1:8000']
 )
+
+# Supabase PostgreSQL database
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'postgres',
+        'USER': 'postgres',
+        'PASSWORD': os.environ.get('SUPABASE_DB_PASSWORD', ''),
+        'HOST': 'db.cdmnuffncwihkwisaggo.supabase.co',
+        'PORT': '5432',
+        'OPTIONS': {
+            'sslmode': 'require',
+        },
+    }
+}
