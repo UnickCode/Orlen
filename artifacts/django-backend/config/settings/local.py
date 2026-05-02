@@ -1,6 +1,7 @@
 """
 Local development settings.
 """
+import os
 from .base import *  # noqa
 
 DEBUG = True
@@ -15,3 +16,14 @@ REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'] = [  # noqa
 ]
 
 INSTALLED_APPS += ['django_extensions'] if False else []  # noqa — enable by installing django-extensions
+
+# Trust Replit's HTTPS proxy
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+USE_X_FORWARDED_HOST = True
+
+# Build CSRF trusted origins from Replit's domain env vars
+_replit_domains = os.environ.get('REPLIT_DOMAINS', '')
+CSRF_TRUSTED_ORIGINS = (
+    [f'https://{d.strip()}' for d in _replit_domains.split(',') if d.strip()]
+    + ['http://localhost:8000', 'http://127.0.0.1:8000']
+)
