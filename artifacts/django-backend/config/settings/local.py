@@ -21,14 +21,24 @@ INSTALLED_APPS += ['django_extensions'] if False else []  # noqa — enable by i
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 USE_X_FORWARDED_HOST = True
 
-# Build CSRF trusted origins — include wildcard for all Replit preview domains
-_replit_domains = os.environ.get('REPLIT_DOMAINS', '')
+# Build CSRF trusted origins — cover both with and without explicit port
+_replit_domains = [
+    d.strip()
+    for d in os.environ.get('REPLIT_DOMAINS', '').split(',')
+    if d.strip()
+]
 CSRF_TRUSTED_ORIGINS = (
-    [f'https://{d.strip()}' for d in _replit_domains.split(',') if d.strip()]
+    # Exact domains from env — plain and with :8000
+    [f'https://{d}' for d in _replit_domains]
+    + [f'https://{d}:8000' for d in _replit_domains]
     + [
+        # Wildcard subdomains (Django 4+ supports this)
         'https://*.replit.dev',
+        'https://*.replit.dev:8000',
         'https://*.janeway.replit.dev',
+        'https://*.janeway.replit.dev:8000',
         'https://*.repl.co',
+        'http://localhost',
         'http://localhost:8000',
         'http://127.0.0.1:8000',
     ]
