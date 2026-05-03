@@ -1,7 +1,13 @@
 from django.db import models
 
 
-# Create your models here.
+class Feature(models.Model):
+    name = models.CharField(max_length=100)
+    details = models.CharField(max_length=500)
+
+    def __str__(self):
+        return self.name
+
 
 class Album(models.Model):
     spotify_id = models.CharField(max_length=255, unique=True)
@@ -9,8 +15,7 @@ class Album(models.Model):
     artist = models.CharField(max_length=255)
     cover = models.URLField()
     release_date = models.CharField(max_length=50)
-    type = models.CharField(max_length=50)  # album / single
+    type = models.CharField(max_length=50)
 
     def __str__(self):
         return self.title
-  
