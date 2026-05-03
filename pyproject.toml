@@ -10,4 +10,5 @@ dependencies = [
     "gunicorn>=25.3.0",
     "psycopg2-binary>=2.9.12",
     "python-decouple>=3.8",
+    "spotipy>=2.26.0",
 ]
