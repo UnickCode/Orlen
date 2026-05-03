@@ -1,14 +1,13 @@
+import re
+import urllib.request
+import json
+
 from django.contrib import admin
 from django.urls import path
 from django.shortcuts import render
 from django.http import JsonResponse
 
 from .models import Feature, Artist, Album, Track
-from .spotify import get_spotify_client
-
-
-def _sp(request):
-    return get_spotify_client(request)
 
 
 # ── Model admins ───────────────────────────────────────────────────────────────
@@ -45,97 +44,79 @@ class TrackAdmin(admin.ModelAdmin):
 
 # ── Custom Spotify import views ────────────────────────────────────────────────
 
-import re
-
-
 def _parse_spotify_url(text):
     """
-    Given a Spotify share URL, URI, or bare ID, return (kind, spotify_id).
-    Returns (None, None) if not recognised.
+    Parse a Spotify share URL, URI, or bare ID.
+    Returns (kind, spotify_id) or (None, None) if not recognised.
 
     Supported formats:
       https://open.spotify.com/track/4iV5W9uYEdYUVa79Axb7Rh
       https://open.spotify.com/album/4iV5W9uYEdYUVa79Axb7Rh?si=...
       https://open.spotify.com/artist/4iV5W9uYEdYUVa79Axb7Rh
       spotify:track:4iV5W9uYEdYUVa79Axb7Rh
-      4iV5W9uYEdYUVa79Axb7Rh   (bare 22-char ID — type must be chosen by user)
+      4iV5W9uYEdYUVa79Axb7Rh   (bare 22-char ID — kind chosen by user dropdown)
     """
     text = text.strip()
-
-    # Full URL: open.spotify.com/{type}/{id}
     m = re.search(r'open\.spotify\.com/(track|album|artist)/([A-Za-z0-9]+)', text)
     if m:
         return m.group(1), m.group(2)
-
-    # Spotify URI: spotify:{type}:{id}
     m = re.match(r'spotify:(track|album|artist):([A-Za-z0-9]+)', text)
     if m:
         return m.group(1), m.group(2)
-
-    # Bare 22-char alphanumeric ID — return id only, kind unknown
     if re.match(r'^[A-Za-z0-9]{22}$', text):
         return 'unknown', text
-
     return None, None
 
 
+def _fetch_oembed(spotify_url):
+    """
+    Fetch title and thumbnail from Spotify's public oEmbed endpoint.
+    Requires no authentication and no Premium subscription.
+    Returns a dict with 'title' and 'thumbnail_url', or raises on error.
+    """
+    api_url = (
+        'https://open.spotify.com/oembed?url='
+        + urllib.request.quote(spotify_url, safe='')
+    )
+    req = urllib.request.Request(
+        api_url,
+        headers={'User-Agent': 'Mozilla/5.0'},
+    )
+    with urllib.request.urlopen(req, timeout=6) as resp:
+        return json.loads(resp.read().decode())
+
+
 def spotify_import_view(request):
-    sp = _sp(request)
     url_input = request.GET.get('url', '').strip()
-    kind_override = request.GET.get('type', 'track')   # used when ID is bare
+    kind_override = request.GET.get('type', 'track')
     preview = None
     error = None
 
-    if url_input and sp:
+    if url_input:
         kind, spotify_id = _parse_spotify_url(url_input)
 
         if kind == 'unknown':
-            kind = kind_override  # fall back to the selected type
+            kind = kind_override
 
         if not kind or not spotify_id:
-            error = 'Could not parse that input. Paste a full Spotify link (e.g. https://open.spotify.com/track/…)'
+            error = (
+                'Could not parse that input. '
+                'Paste a full Spotify link, e.g. '
+                'https://open.spotify.com/track/…'
+            )
         else:
+            canonical_url = f'https://open.spotify.com/{kind}/{spotify_id}'
             try:
-                if kind == 'track':
-                    data = sp.track(spotify_id)
-                    images = data.get('album', {}).get('images', [])
-                    preview = {
-                        'kind': 'track',
-                        'id': spotify_id,
-                        'name': data['name'],
-                        'sub': ', '.join(a['name'] for a in data.get('artists', [])),
-                        'meta': data.get('album', {}).get('name', ''),
-                        'image': images[0]['url'] if images else '',
-                        'popularity': data.get('popularity', 0),
-                    }
-                elif kind == 'album':
-                    data = sp.album(spotify_id)
-                    images = data.get('images', [])
-                    preview = {
-                        'kind': 'album',
-                        'id': spotify_id,
-                        'name': data['name'],
-                        'sub': ', '.join(a['name'] for a in data.get('artists', [])),
-                        'meta': f"{data.get('release_date', '')[:4]} · {data.get('album_type', '')}",
-                        'image': images[0]['url'] if images else '',
-                        'popularity': 0,
-                    }
-                elif kind == 'artist':
-                    data = sp.artist(spotify_id)
-                    images = data.get('images', [])
-                    preview = {
-                        'kind': 'artist',
-                        'id': spotify_id,
-                        'name': data['name'],
-                        'sub': f"{data.get('followers', {}).get('total', 0):,} followers",
-                        'meta': ', '.join(data.get('genres', [])[:3]),
-                        'image': images[0]['url'] if images else '',
-                        'popularity': data.get('popularity', 0),
-                    }
-                else:
-                    error = f'Unknown Spotify type: {kind}'
-            except Exception as e:
-                error = str(e)
+                oembed = _fetch_oembed(canonical_url)
+                preview = {
+                    'kind': kind,
+                    'id': spotify_id,
+                    'name': oembed.get('title', ''),
+                    'image': oembed.get('thumbnail_url', ''),
+                    'spotify_url': canonical_url,
+                }
+            except Exception as exc:
+                error = f'Could not fetch Spotify data: {exc}'
 
     context = {
         **admin.site.each_context(request),
@@ -144,84 +125,78 @@ def spotify_import_view(request):
         'kind_override': kind_override,
         'preview': preview,
         'error': error,
-        'not_connected': sp is None,
     }
     return render(request, 'admin/music/spotify_import.html', context)
 
 
 def spotify_import_save(request):
+    """
+    Save a Spotify item to the local database using data submitted from the form.
+    No Spotify API call is made here — all fields come from the POST body.
+    """
     if request.method != 'POST':
         return JsonResponse({'error': 'POST required'}, status=405)
 
-    kind = request.POST.get('kind')
-    spotify_id = request.POST.get('spotify_id')
+    kind = request.POST.get('kind', '').strip()
+    spotify_id = request.POST.get('spotify_id', '').strip()
+    name = request.POST.get('name', '').strip()
+    artist = request.POST.get('artist', '').strip()
+    album_name = request.POST.get('album_name', '').strip()
+    image = request.POST.get('image', '').strip()
+    spotify_url = request.POST.get('spotify_url', '').strip()
+    genres = request.POST.get('genres', '').strip()
+    release_date = request.POST.get('release_date', '').strip()
+    album_type = request.POST.get('album_type', '').strip()
 
-    if not kind or not spotify_id:
-        return JsonResponse({'error': 'Missing kind or spotify_id'}, status=400)
-
-    sp = _sp(request)
-    if not sp:
-        return JsonResponse({'error': 'Not connected to Spotify. Visit /spotify/login/ first.'}, status=401)
+    if not kind or not spotify_id or not name:
+        return JsonResponse({'error': 'kind, spotify_id and name are required'}, status=400)
 
     try:
         if kind == 'track':
-            data = sp.track(spotify_id)
-            artists = ', '.join(a['name'] for a in data.get('artists', []))
-            images = data.get('album', {}).get('images', [])
             obj, created = Track.objects.update_or_create(
                 spotify_id=spotify_id,
                 defaults=dict(
-                    name=data['name'],
-                    artist=artists,
-                    album=data.get('album', {}).get('name', ''),
-                    cover=images[0]['url'] if images else '',
-                    duration_ms=data.get('duration_ms', 0),
-                    preview_url=data.get('preview_url') or '',
-                    popularity=data.get('popularity', 0),
-                    spotify_url=data.get('external_urls', {}).get('spotify', ''),
-                    release_date=data.get('album', {}).get('release_date', ''),
+                    name=name,
+                    artist=artist,
+                    album=album_name,
+                    cover=image,
+                    spotify_url=spotify_url,
+                    release_date=release_date,
                 ),
             )
-            label = f"{obj.name} — {obj.artist}"
+            label = f'{obj.name} — {obj.artist}' if obj.artist else obj.name
 
         elif kind == 'album':
-            data = sp.album(spotify_id)
-            artists = ', '.join(a['name'] for a in data.get('artists', []))
-            images = data.get('images', [])
             obj, created = Album.objects.update_or_create(
                 spotify_id=spotify_id,
                 defaults=dict(
-                    title=data['name'],
-                    artist=artists,
-                    cover=images[0]['url'] if images else '',
-                    release_date=data.get('release_date', ''),
-                    type=data.get('album_type', ''),
-                    spotify_url=data.get('external_urls', {}).get('spotify', ''),
+                    title=name,
+                    artist=artist,
+                    cover=image,
+                    spotify_url=spotify_url,
+                    release_date=release_date,
+                    type=album_type,
                 ),
             )
-            label = f"{obj.title} — {obj.artist}"
+            label = f'{obj.title} — {obj.artist}' if obj.artist else obj.title
 
         elif kind == 'artist':
-            data = sp.artist(spotify_id)
-            images = data.get('images', [])
             obj, created = Artist.objects.update_or_create(
                 spotify_id=spotify_id,
                 defaults=dict(
-                    name=data['name'],
-                    image=images[0]['url'] if images else '',
-                    genres=', '.join(data.get('genres', [])),
-                    followers=data.get('followers', {}).get('total', 0),
-                    popularity=data.get('popularity', 0),
-                    spotify_url=data.get('external_urls', {}).get('spotify', ''),
+                    name=name,
+                    image=image,
+                    spotify_url=spotify_url,
+                    genres=genres,
                 ),
             )
             label = obj.name
 
         else:
-            return JsonResponse({'error': 'Unknown kind'}, status=400)
+            return JsonResponse({'error': f'Unknown kind: {kind}'}, status=400)
 
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=500)
+    except Exception as exc:
+        return JsonResponse({'error': str(exc)}, status=500)
 
     return JsonResponse({
         'ok': True,
