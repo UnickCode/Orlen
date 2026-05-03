@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Search – Spotify</title>
+  <title>{% if query %}Search: {{ query }}{% else %}Search{% endif %} – MyMusic</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Circular', 'Helvetica Neue', Helvetica, sans-serif;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
       background: #121212;
       color: #fff;
       min-height: 100vh;
@@ -30,14 +30,8 @@
     .nav-brand { color: #1db954; font-size: 1.4rem; font-weight: 900; letter-spacing: -0.5px; margin-right: auto; text-decoration: none; }
 
     /* ── Search bar ── */
-    .search-wrap {
-      padding: 2rem 2rem 1rem;
-      max-width: 700px;
-    }
-    .search-form {
-      display: flex;
-      gap: 0.75rem;
-    }
+    .search-wrap { padding: 2rem 2rem 1rem; max-width: 700px; }
+    .search-form { display: flex; gap: 0.75rem; }
     .search-input {
       flex: 1;
       background: #242424;
@@ -85,12 +79,7 @@
 
     /* ── Content ── */
     .content { padding: 1.5rem 2rem 4rem; }
-
-    .count {
-      font-size: 0.82rem;
-      color: #6a6a6a;
-      margin-bottom: 1.2rem;
-    }
+    .count { font-size: 0.82rem; color: #6a6a6a; margin-bottom: 1.2rem; }
 
     /* ── Track list ── */
     .track-list { display: flex; flex-direction: column; gap: 4px; }
@@ -101,7 +90,6 @@
       padding: 0.6rem 0.75rem;
       border-radius: 6px;
       transition: background 0.15s;
-      cursor: pointer;
     }
     .track-item:hover { background: #282828; }
     .track-num { width: 1.5rem; text-align: center; color: #6a6a6a; font-size: 0.9rem; flex-shrink: 0; }
@@ -112,18 +100,27 @@
       flex-shrink: 0;
       background: #333;
     }
+    .track-cover-placeholder {
+      width: 42px; height: 42px;
+      border-radius: 4px;
+      background: #333;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: #555;
+    }
     .track-info { flex: 1; min-width: 0; }
     .track-name { font-size: 0.95rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .track-artist { font-size: 0.8rem; color: #b3b3b3; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .track-album { flex: 1; min-width: 0; font-size: 0.82rem; color: #b3b3b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: none; }
+    .track-album-col { flex: 1; min-width: 0; font-size: 0.82rem; color: #b3b3b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: none; }
     .track-duration { font-size: 0.82rem; color: #6a6a6a; flex-shrink: 0; }
     .track-link { color: #1db954; font-size: 0.8rem; flex-shrink: 0; text-decoration: none; }
     .track-link:hover { text-decoration: underline; }
-    @media (min-width: 700px) {
-      .track-album { display: block; }
-    }
+    @media (min-width: 700px) { .track-album-col { display: block; } }
 
-    /* ── Card grid (albums / artists) ── */
+    /* ── Card grid ── */
     .card-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -134,7 +131,6 @@
       border-radius: 8px;
       padding: 1rem;
       transition: background 0.2s;
-      cursor: pointer;
       text-decoration: none;
       color: inherit;
       display: block;
@@ -147,7 +143,19 @@
       margin-bottom: 0.75rem;
       background: #333;
     }
+    .card-img-placeholder {
+      width: 100%; aspect-ratio: 1;
+      background: #2a2a2a;
+      border-radius: 4px;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      color: #444;
+    }
     .card-img.circle { border-radius: 50%; }
+    .card-img-placeholder.circle { border-radius: 50%; }
     .card-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-sub { font-size: 0.78rem; color: #b3b3b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-play {
@@ -165,28 +173,16 @@
     .card:hover .card-play { opacity: 1; transform: translateY(0); }
     .card-play svg { fill: #000; width: 18px; height: 18px; }
 
+    /* ── Popularity bar ── */
+    .popularity-bar { height: 3px; background: #333; border-radius: 2px; margin-top: 6px; overflow: hidden; }
+    .popularity-fill { height: 100%; background: #1db954; border-radius: 2px; }
+
     /* ── Empty state ── */
-    .empty {
-      text-align: center;
-      padding: 4rem 1rem;
-      color: #6a6a6a;
-    }
+    .empty { text-align: center; padding: 4rem 1rem; color: #6a6a6a; }
     .empty h2 { font-size: 1.6rem; color: #fff; margin-bottom: 0.5rem; }
     .empty p { font-size: 0.95rem; }
-
-    /* ── Popularity bar ── */
-    .popularity-bar {
-      height: 3px;
-      background: #333;
-      border-radius: 2px;
-      margin-top: 6px;
-      overflow: hidden;
-    }
-    .popularity-fill {
-      height: 100%;
-      background: #1db954;
-      border-radius: 2px;
-    }
+    .empty a { color: #1db954; text-decoration: none; }
+    .empty a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -212,19 +208,13 @@
       type="text"
       name="q"
       value="{{ query }}"
-      placeholder="Search tracks, albums, artists…"
+      placeholder="Search your music library…"
       autofocus
     >
     <input type="hidden" name="tab" value="{{ active_tab }}">
     <button class="search-btn" type="submit">Search</button>
   </form>
 </div>
-
-{% if error %}
-<div style="background:#c0392b;color:#fff;padding:1rem 2rem;font-size:0.9rem;">
-  <strong>Error:</strong> {{ error }}
-</div>
-{% endif %}
 
 {% if query %}
 
@@ -249,52 +239,51 @@
   <!-- ── Tracks ── -->
   {% if active_tab == 'tracks' %}
     {% if tracks %}
-      <p class="count">{{ tracks|length }} results for "{{ query }}"</p>
+      <p class="count">{{ tracks|length }} result{{ tracks|length|pluralize }} for "{{ query }}"</p>
       <div class="track-list">
         {% for track in tracks %}
           <div class="track-item">
             <span class="track-num">{{ forloop.counter }}</span>
-            {% if track.album.images %}
-              <img class="track-cover" src="{{ track.album.images.0.url }}" alt="{{ track.name }}">
+            {% if track.cover %}
+              <img class="track-cover" src="{{ track.cover }}" alt="{{ track.name }}">
             {% else %}
-              <div class="track-cover"></div>
+              <div class="track-cover-placeholder">♪</div>
             {% endif %}
             <div class="track-info">
               <div class="track-name">{{ track.name }}</div>
-              <div class="track-artist">
-                {% for artist in track.artists %}{{ artist.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
-              </div>
+              <div class="track-artist">{{ track.artist }}</div>
             </div>
-            <div class="track-album">{{ track.album.name }}</div>
+            <div class="track-album-col">{{ track.album }}</div>
             <span class="track-duration">{{ track.duration_fmt }}</span>
-            <a class="track-link" href="{{ track.external_urls.spotify }}" target="_blank" rel="noopener">Open ↗</a>
+            {% if track.spotify_url %}
+              <a class="track-link" href="{{ track.spotify_url }}" target="_blank" rel="noopener">Open ↗</a>
+            {% endif %}
           </div>
         {% endfor %}
       </div>
     {% else %}
       <div class="empty">
         <h2>No tracks found</h2>
-        <p>Try a different search term.</p>
+        <p>No tracks matching "{{ query }}" in your library.<br>
+           <a href="/admin/music/spotify-import/?q={{ query }}&type=track">Import from Spotify →</a>
+        </p>
       </div>
     {% endif %}
 
   <!-- ── Albums ── -->
   {% elif active_tab == 'albums' %}
     {% if albums %}
-      <p class="count">{{ albums|length }} results for "{{ query }}"</p>
+      <p class="count">{{ albums.count }} result{{ albums.count|pluralize }} for "{{ query }}"</p>
       <div class="card-grid">
         {% for album in albums %}
-          <a class="card" href="{{ album.external_urls.spotify }}" target="_blank" rel="noopener">
-            {% if album.images %}
-              <img class="card-img" src="{{ album.images.0.url }}" alt="{{ album.name }}">
+          <a class="card" href="{{ album.spotify_url }}" target="_blank" rel="noopener">
+            {% if album.cover %}
+              <img class="card-img" src="{{ album.cover }}" alt="{{ album.title }}">
             {% else %}
-              <div class="card-img"></div>
+              <div class="card-img-placeholder">💿</div>
             {% endif %}
-            <div class="card-title">{{ album.name }}</div>
-            <div class="card-sub">
-              {{ album.release_date|slice:":4" }} · 
-              {% for artist in album.artists %}{{ artist.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
-            </div>
+            <div class="card-title">{{ album.title }}</div>
+            <div class="card-sub">{{ album.release_date|slice:":4" }}{% if album.release_date %} · {% endif %}{{ album.artist }}</div>
             <div class="card-play">
               <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
             </div>
@@ -304,27 +293,29 @@
     {% else %}
       <div class="empty">
         <h2>No albums found</h2>
-        <p>Try a different search term.</p>
+        <p>No albums matching "{{ query }}" in your library.<br>
+           <a href="/admin/music/spotify-import/?q={{ query }}&type=album">Import from Spotify →</a>
+        </p>
       </div>
     {% endif %}
 
   <!-- ── Artists ── -->
   {% elif active_tab == 'artists' %}
     {% if artists %}
-      <p class="count">{{ artists|length }} results for "{{ query }}"</p>
+      <p class="count">{{ artists.count }} result{{ artists.count|pluralize }} for "{{ query }}"</p>
       <div class="card-grid">
         {% for artist in artists %}
-          <a class="card" href="{{ artist.external_urls.spotify }}" target="_blank" rel="noopener">
-            {% if artist.images %}
-              <img class="card-img circle" src="{{ artist.images.0.url }}" alt="{{ artist.name }}">
+          <a class="card" href="{{ artist.spotify_url }}" target="_blank" rel="noopener">
+            {% if artist.image %}
+              <img class="card-img circle" src="{{ artist.image }}" alt="{{ artist.name }}">
             {% else %}
-              <div class="card-img circle"></div>
+              <div class="card-img-placeholder circle">🎤</div>
             {% endif %}
             <div class="card-title">{{ artist.name }}</div>
-            <div class="card-sub">{{ artist.followers.total|default:"0" }} followers</div>
+            <div class="card-sub">{{ artist.followers|default:"0" }} followers</div>
             {% if artist.popularity %}
               <div class="popularity-bar">
-                <div class="popularity-fill" style="width: {{ artist.popularity }}%"></div>
+                <div class="popularity-fill" style="width:{{ artist.popularity }}%"></div>
               </div>
             {% endif %}
           </a>
@@ -333,7 +324,9 @@
     {% else %}
       <div class="empty">
         <h2>No artists found</h2>
-        <p>Try a different search term.</p>
+        <p>No artists matching "{{ query }}" in your library.<br>
+           <a href="/admin/music/spotify-import/?q={{ query }}&type=artist">Import from Spotify →</a>
+        </p>
       </div>
     {% endif %}
   {% endif %}
@@ -343,22 +336,18 @@
 {% else %}
 <div class="content">
   <div class="empty">
-    <h2>Search Spotify</h2>
-    <p>Find your favourite tracks, albums, and artists above.</p>
+    <h2>Search your library</h2>
+    <p>Search the tracks, albums, and artists you've imported.<br>
+       Add more via the <a href="/admin/music/spotify-import/">admin import tool</a>.
+    </p>
   </div>
 </div>
 {% endif %}
 
-<!-- Keep tab when re-submitting -->
 <script>
   document.querySelector('.search-form').addEventListener('submit', function() {
     const activeTab = new URLSearchParams(window.location.search).get('tab') || 'tracks';
     this.querySelector('[name="tab"]').value = activeTab;
-  });
-  document.querySelectorAll('.tab').forEach(tab => {
-    tab.addEventListener('click', function(e) {
-      document.querySelector('[name="tab"]').value = new URLSearchParams(this.href.split('?')[1]).get('tab');
-    });
   });
 </script>
 

@@ -1,7 +1,8 @@
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
-from .models import Feature, Album
+from django.db.models import Q
+from .models import Feature, Album, Track, Artist
 from .spotify import get_auth_manager, get_spotify_client, get_client_credentials_client
 
 
@@ -60,39 +61,38 @@ def spotify_profile(request):
 
 @require_GET
 def spotify_search(request):
-    """Search Spotify for tracks, artists, and albums — rendered as HTML."""
+    """Search the local database for tracks, artists, and albums."""
     query = request.GET.get('q', '').strip()
     active_tab = request.GET.get('tab', 'tracks')
 
-    # Search requires a user OAuth token — prompt login if missing
-    sp = get_spotify_client(request)
-    if not sp:
-        return redirect(f'/spotify/login/?next=/spotify/search/?q={query}&tab={active_tab}')
-
-    tracks, albums, artists = [], [], []
-    error = None
+    tracks = Track.objects.none()
+    albums = Album.objects.none()
+    artists = Artist.objects.none()
 
     if query:
-        try:
-            raw = sp.search(q=query, type='track,album,artist', limit=20)
-            tracks = raw.get('tracks', {}).get('items', [])
-            albums = raw.get('albums', {}).get('items', [])
-            artists = raw.get('artists', {}).get('items', [])
+        tracks = Track.objects.filter(
+            Q(name__icontains=query) | Q(artist__icontains=query) | Q(album__icontains=query)
+        )
+        albums = Album.objects.filter(
+            Q(title__icontains=query) | Q(artist__icontains=query)
+        )
+        artists = Artist.objects.filter(
+            Q(name__icontains=query) | Q(genres__icontains=query)
+        )
 
-            for track in tracks:
-                ms = track.get('duration_ms', 0)
-                secs = ms // 1000
-                track['duration_fmt'] = f"{secs // 60}:{secs % 60:02d}"
-        except Exception as e:
-            error = str(e)
+    # Annotate each track with a formatted duration string
+    tracks_with_duration = []
+    for t in tracks:
+        secs = (t.duration_ms or 0) // 1000
+        t.duration_fmt = f"{secs // 60}:{secs % 60:02d}" if secs else ""
+        tracks_with_duration.append(t)
 
     return render(request, 'music/spotify_search.html', {
         'query': query,
         'active_tab': active_tab,
-        'tracks': tracks,
+        'tracks': tracks_with_duration,
         'albums': albums,
         'artists': artists,
-        'error': error,
     })
 
 
