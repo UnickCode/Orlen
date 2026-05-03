@@ -9,13 +9,55 @@ class Feature(models.Model):
         return self.name
 
 
+class Artist(models.Model):
+    spotify_id = models.CharField(max_length=255, unique=True)
+    name = models.CharField(max_length=255)
+    image = models.URLField(blank=True)
+    genres = models.CharField(max_length=500, blank=True)
+    followers = models.IntegerField(default=0)
+    popularity = models.IntegerField(default=0)
+    spotify_url = models.URLField(blank=True)
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
 class Album(models.Model):
     spotify_id = models.CharField(max_length=255, unique=True)
     title = models.CharField(max_length=255)
     artist = models.CharField(max_length=255)
-    cover = models.URLField()
-    release_date = models.CharField(max_length=50)
-    type = models.CharField(max_length=50)
+    cover = models.URLField(blank=True)
+    release_date = models.CharField(max_length=50, blank=True)
+    type = models.CharField(max_length=50, blank=True)
+    spotify_url = models.URLField(blank=True)
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-added_at']
 
     def __str__(self):
-        return self.title
+        return f"{self.title} — {self.artist}"
+
+
+class Track(models.Model):
+    spotify_id = models.CharField(max_length=255, unique=True)
+    name = models.CharField(max_length=255)
+    artist = models.CharField(max_length=255)
+    album = models.CharField(max_length=255, blank=True)
+    cover = models.URLField(blank=True)
+    duration_ms = models.IntegerField(default=0)
+    preview_url = models.URLField(blank=True, null=True)
+    popularity = models.IntegerField(default=0)
+    spotify_url = models.URLField(blank=True)
+    release_date = models.CharField(max_length=50, blank=True)
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-added_at']
+
+    def __str__(self):
+        return f"{self.name} — {self.artist}"
