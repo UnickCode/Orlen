@@ -16,6 +16,9 @@ def index(request):
 
 def spotify_login(request):
     """Redirect the user to Spotify's login page."""
+    next_url = request.GET.get('next', '')
+    if next_url:
+        request.session['spotify_next'] = next_url
     auth_manager = get_auth_manager(request)
     auth_url = auth_manager.get_authorize_url()
     return redirect(auth_url)
@@ -31,7 +34,8 @@ def spotify_callback(request):
 
     auth_manager = get_auth_manager(request)
     auth_manager.get_access_token(code)
-    return redirect('spotify_profile')
+    next_url = request.session.pop('spotify_next', None)
+    return redirect(next_url if next_url else 'spotify_profile')
 
 
 def spotify_logout(request):
@@ -56,20 +60,40 @@ def spotify_profile(request):
 
 @require_GET
 def spotify_search(request):
-    """Search Spotify for tracks, artists, or albums."""
+    """Search Spotify for tracks, artists, and albums — rendered as HTML."""
     query = request.GET.get('q', '').strip()
-    search_type = request.GET.get('type', 'track')
+    active_tab = request.GET.get('tab', 'tracks')
 
-    if not query:
-        return JsonResponse({'error': 'Missing search query ?q='}, status=400)
-
+    # Search requires a user OAuth token — prompt login if missing
     sp = get_spotify_client(request)
     if not sp:
-        # Fall back to client credentials for public search
-        sp = get_client_credentials_client()
+        return redirect(f'/spotify/login/?next=/spotify/search/?q={query}&tab={active_tab}')
 
-    results = sp.search(q=query, type=search_type, limit=20)
-    return JsonResponse(results)
+    tracks, albums, artists = [], [], []
+    error = None
+
+    if query:
+        try:
+            raw = sp.search(q=query, type='track,album,artist', limit=20)
+            tracks = raw.get('tracks', {}).get('items', [])
+            albums = raw.get('albums', {}).get('items', [])
+            artists = raw.get('artists', {}).get('items', [])
+
+            for track in tracks:
+                ms = track.get('duration_ms', 0)
+                secs = ms // 1000
+                track['duration_fmt'] = f"{secs // 60}:{secs % 60:02d}"
+        except Exception as e:
+            error = str(e)
+
+    return render(request, 'music/spotify_search.html', {
+        'query': query,
+        'active_tab': active_tab,
+        'tracks': tracks,
+        'albums': albums,
+        'artists': artists,
+        'error': error,
+    })
 
 
 @require_GET
