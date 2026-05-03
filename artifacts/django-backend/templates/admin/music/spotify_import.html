@@ -4,188 +4,109 @@
 {% block extrahead %}
 {{ block.super }}
 <style>
-  /* ── Page layout ── */
-  .spotify-import { max-width: 960px; }
+  .spotify-import { max-width: 820px; }
 
-  /* ── Banner ── */
   .sp-banner {
-    background: #1db954;
-    color: #000;
-    border-radius: 8px;
-    padding: 0.75rem 1.25rem;
-    margin-bottom: 1.5rem;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
+    background: #1db954; color: #000;
+    border-radius: 8px; padding: 0.75rem 1.25rem;
+    margin-bottom: 1.5rem; font-weight: 600;
   }
   .sp-warning {
-    background: #fff3cd;
-    border: 1px solid #ffc107;
-    border-radius: 8px;
-    padding: 0.75rem 1.25rem;
-    margin-bottom: 1.5rem;
-    color: #856404;
+    background: #fff3cd; border: 1px solid #ffc107;
+    border-radius: 8px; padding: 0.75rem 1.25rem;
+    margin-bottom: 1.5rem; color: #856404;
   }
+  .sp-info {
+    background: #e8f4fd; border: 1px solid #bee5eb;
+    border-radius: 8px; padding: 0.75rem 1.25rem;
+    margin-bottom: 1.5rem; color: #0c5460; font-size: 0.9rem;
+  }
+  .sp-info ol { margin: 0.4rem 0 0 1.2rem; }
+  .sp-info li { margin-bottom: 0.25rem; }
   .sp-error {
-    background: #f8d7da;
-    border: 1px solid #f5c6cb;
-    border-radius: 8px;
-    padding: 0.75rem 1.25rem;
-    margin-bottom: 1.5rem;
-    color: #721c24;
+    background: #f8d7da; border: 1px solid #f5c6cb;
+    border-radius: 8px; padding: 0.75rem 1.25rem;
+    margin-bottom: 1.5rem; color: #721c24;
   }
 
-  /* ── Search bar ── */
-  .sp-search-row {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
-    flex-wrap: wrap;
+  /* ── Input row ── */
+  .sp-input-row {
+    display: flex; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap;
   }
-  .sp-search-row input[type="text"] {
-    flex: 1;
-    min-width: 200px;
-    padding: 0.55rem 0.9rem;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    font-size: 0.95rem;
+  .sp-input-row input[type="text"] {
+    flex: 1; min-width: 260px;
+    padding: 0.6rem 1rem;
+    border: 2px solid #1db954; border-radius: 6px;
+    font-size: 0.95rem; outline: none;
   }
-  .sp-search-row select {
-    padding: 0.55rem 0.9rem;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    font-size: 0.95rem;
-    background: #fff;
+  .sp-input-row select {
+    padding: 0.6rem 0.9rem; border: 1px solid #ccc;
+    border-radius: 6px; font-size: 0.9rem; background: #fff;
   }
-  .sp-search-row button[type="submit"] {
-    background: #1db954;
-    color: #000;
-    border: none;
-    border-radius: 4px;
-    padding: 0.55rem 1.4rem;
-    font-weight: 700;
-    cursor: pointer;
-    font-size: 0.95rem;
-  }
-  .sp-search-row button[type="submit"]:hover { background: #17a348; }
-
-  /* ── Result grid ── */
-  .sp-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 1rem;
-  }
-  .sp-card {
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-    overflow: hidden;
-    background: #fff;
-    box-shadow: 0 1px 3px rgba(0,0,0,.07);
-    display: flex;
-    flex-direction: column;
-  }
-  .sp-card img {
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    background: #eee;
-  }
-  .sp-card-img-placeholder {
-    width: 100%;
-    aspect-ratio: 1;
-    background: #ddd;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2.5rem;
-    color: #aaa;
-  }
-  .sp-card-body {
-    padding: 0.75rem;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-  }
-  .sp-card-title {
-    font-weight: 700;
-    font-size: 0.9rem;
-    line-height: 1.3;
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-  }
-  .sp-card-sub {
-    font-size: 0.78rem;
-    color: #666;
-    overflow: hidden;
+  .sp-input-row button {
+    background: #1db954; color: #000; border: none;
+    border-radius: 6px; padding: 0.6rem 1.4rem;
+    font-weight: 700; cursor: pointer; font-size: 0.95rem;
     white-space: nowrap;
-    text-overflow: ellipsis;
   }
-  .sp-card-meta {
-    font-size: 0.75rem;
-    color: #999;
-  }
+  .sp-input-row button:hover { background: #17a348; }
+  .sp-hint { font-size: 0.8rem; color: #888; margin-bottom: 1.5rem; }
 
-  /* ── Add button ── */
+  /* ── Preview card ── */
+  .sp-preview {
+    display: flex; gap: 1.25rem; align-items: flex-start;
+    background: #f9f9f9; border: 1px solid #e0e0e0;
+    border-radius: 10px; padding: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  .sp-preview img, .sp-preview-placeholder {
+    width: 110px; height: 110px;
+    border-radius: 6px; object-fit: cover; flex-shrink: 0;
+    background: #ddd; display: flex; align-items: center;
+    justify-content: center; font-size: 2.5rem; color: #aaa;
+  }
+  .sp-preview-placeholder.circle,
+  .sp-preview img.circle { border-radius: 50%; }
+  .sp-preview-info { flex: 1; }
+  .sp-preview-kind {
+    font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+    color: #1db954; letter-spacing: 0.05em; margin-bottom: 0.2rem;
+  }
+  .sp-preview-name { font-size: 1.25rem; font-weight: 800; margin-bottom: 0.25rem; }
+  .sp-preview-sub { font-size: 0.9rem; color: #444; margin-bottom: 0.2rem; }
+  .sp-preview-meta { font-size: 0.82rem; color: #888; margin-bottom: 0.75rem; }
+  .sp-pop-bar { height: 4px; background: #e0e0e0; border-radius: 2px; width: 160px; margin-bottom: 1rem; }
+  .sp-pop-fill { height: 100%; background: #1db954; border-radius: 2px; }
   .sp-add-btn {
-    margin: 0.5rem 0.75rem 0.75rem;
-    padding: 0.45rem 0;
-    width: calc(100% - 1.5rem);
-    background: #1db954;
-    color: #000;
-    border: none;
-    border-radius: 4px;
-    font-weight: 700;
-    font-size: 0.85rem;
-    cursor: pointer;
+    background: #1db954; color: #000; border: none;
+    border-radius: 6px; padding: 0.6rem 1.5rem;
+    font-weight: 700; font-size: 0.95rem; cursor: pointer;
     transition: background 0.15s;
   }
   .sp-add-btn:hover { background: #17a348; }
-  .sp-add-btn:disabled { background: #ccc; color: #666; cursor: default; }
+  .sp-add-btn:disabled { background: #aaa; color: #fff; cursor: default; }
   .sp-add-btn.added { background: #6c757d; color: #fff; }
 
   /* ── Toast ── */
   #sp-toast {
-    position: fixed;
-    bottom: 2rem;
-    right: 2rem;
-    background: #212529;
-    color: #fff;
-    padding: 0.75rem 1.25rem;
-    border-radius: 6px;
-    font-size: 0.9rem;
-    opacity: 0;
-    transition: opacity 0.3s;
-    pointer-events: none;
-    z-index: 9999;
-    max-width: 360px;
+    position: fixed; bottom: 2rem; right: 2rem;
+    background: #212529; color: #fff;
+    padding: 0.75rem 1.25rem; border-radius: 6px;
+    font-size: 0.9rem; opacity: 0; transition: opacity 0.3s;
+    pointer-events: none; z-index: 9999; max-width: 340px;
   }
   #sp-toast.show { opacity: 1; }
   #sp-toast.success { border-left: 4px solid #1db954; }
   #sp-toast.error { border-left: 4px solid #dc3545; }
 
   /* ── Quick links ── */
-  .sp-links {
-    margin-bottom: 1.5rem;
-    display: flex;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-  }
+  .sp-links { margin-bottom: 1.5rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
   .sp-links a {
-    font-size: 0.85rem;
-    padding: 0.3rem 0.8rem;
-    border-radius: 4px;
-    border: 1px solid #1db954;
-    color: #1db954;
-    text-decoration: none;
+    font-size: 0.85rem; padding: 0.3rem 0.8rem;
+    border-radius: 4px; border: 1px solid #1db954;
+    color: #1db954; text-decoration: none;
   }
   .sp-links a:hover { background: #1db954; color: #000; }
-
-  /* ── Artist circle ── */
-  .sp-card img.circle { border-radius: 0; }
 </style>
 {% endblock %}
 
@@ -194,7 +115,6 @@
 
   <h1 style="margin-bottom:1rem;">🎵 Import from Spotify</h1>
 
-  <!-- Quick links to model lists -->
   <div class="sp-links">
     <a href="{% url 'admin:music_track_changelist' %}">View Tracks</a>
     <a href="{% url 'admin:music_album_changelist' %}">View Albums</a>
@@ -204,121 +124,84 @@
   {% if not_connected %}
   <div class="sp-warning">
     <strong>Spotify not connected.</strong>
-    You need to connect your Spotify account first before you can search.
+    Connect your Spotify account first, then come back here.
     <a href="/spotify/login/?next=/admin/music/spotify-import/" style="color:#856404;font-weight:700;">Connect Spotify →</a>
   </div>
   {% else %}
-  <div class="sp-banner">
-    ✓ Connected to Spotify — search below to find and import content
-  </div>
+  <div class="sp-banner">✓ Connected to Spotify</div>
   {% endif %}
+
+  <!-- How-to instructions -->
+  <div class="sp-info">
+    <strong>How to import:</strong>
+    <ol>
+      <li>Open <a href="https://open.spotify.com" target="_blank" rel="noopener">Spotify</a> and find the track, album, or artist you want.</li>
+      <li>Right-click (or tap the three dots) → <strong>Share</strong> → <strong>Copy link</strong>.</li>
+      <li>Paste the link below and click <strong>Fetch</strong>.</li>
+    </ol>
+    <div style="margin-top:0.5rem;font-style:italic;color:#666;">
+      Example: <code>https://open.spotify.com/artist/3TVXtAsR1Inumwj472S9r4</code>
+    </div>
+  </div>
 
   {% if error %}
   <div class="sp-error"><strong>Error:</strong> {{ error }}</div>
   {% endif %}
 
-  <!-- Search form -->
+  <!-- Paste URL form -->
   <form method="GET">
-    <div class="sp-search-row">
+    <div class="sp-input-row">
       <input
         type="text"
-        name="q"
-        value="{{ query }}"
-        placeholder="Search Spotify…"
+        name="url"
+        value="{{ url_input }}"
+        placeholder="Paste Spotify link here…"
         autofocus
         {% if not_connected %}disabled{% endif %}
       >
       <select name="type" {% if not_connected %}disabled{% endif %}>
-        <option value="track"  {% if search_type == "track"  %}selected{% endif %}>Tracks</option>
-        <option value="album"  {% if search_type == "album"  %}selected{% endif %}>Albums</option>
-        <option value="artist" {% if search_type == "artist" %}selected{% endif %}>Artists</option>
+        <option value="track"  {% if kind_override == "track"  %}selected{% endif %}>Track</option>
+        <option value="album"  {% if kind_override == "album"  %}selected{% endif %}>Album</option>
+        <option value="artist" {% if kind_override == "artist" %}selected{% endif %}>Artist</option>
       </select>
-      <button type="submit" {% if not_connected %}disabled{% endif %}>Search</button>
+      <button type="submit" {% if not_connected %}disabled{% endif %}>Fetch</button>
     </div>
+    <p class="sp-hint">The type selector is only needed when you paste a bare Spotify ID (not a full link).</p>
   </form>
 
-  <!-- Results -->
-  {% if results %}
-  <p style="color:#666;margin-bottom:1rem;font-size:0.85rem;">
-    {{ results|length }} result{{ results|length|pluralize }} for "<strong>{{ query }}</strong>"
-    ({{ search_type }}s) — click <strong>Add to DB</strong> to save
-  </p>
-  <div class="sp-grid" id="results-grid">
-    {% for item in results %}
-      {% if search_type == "track" %}
-        {% with img=item.album.images.0.url|default:"" artists=item.artists %}
-        <div class="sp-card">
-          {% if img %}<img src="{{ img }}" alt="{{ item.name }}">
-          {% else %}<div class="sp-card-img-placeholder">🎵</div>{% endif %}
-          <div class="sp-card-body">
-            <div class="sp-card-title">{{ item.name }}</div>
-            <div class="sp-card-sub">
-              {% for a in artists %}{{ a.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
-            </div>
-            <div class="sp-card-meta">{{ item.album.name }}</div>
-            <div class="sp-card-meta">Pop: {{ item.popularity }}</div>
-          </div>
-          <button
-            class="sp-add-btn"
-            data-kind="track"
-            data-id="{{ item.id }}"
-            onclick="addToDb(this)"
-          >+ Add to DB</button>
-        </div>
-        {% endwith %}
-
-      {% elif search_type == "album" %}
-        {% with img=item.images.0.url|default:"" %}
-        <div class="sp-card">
-          {% if img %}<img src="{{ img }}" alt="{{ item.name }}">
-          {% else %}<div class="sp-card-img-placeholder">💿</div>{% endif %}
-          <div class="sp-card-body">
-            <div class="sp-card-title">{{ item.name }}</div>
-            <div class="sp-card-sub">
-              {% for a in item.artists %}{{ a.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
-            </div>
-            <div class="sp-card-meta">{{ item.release_date|slice:":4" }} · {{ item.album_type }}</div>
-          </div>
-          <button
-            class="sp-add-btn"
-            data-kind="album"
-            data-id="{{ item.id }}"
-            onclick="addToDb(this)"
-          >+ Add to DB</button>
-        </div>
-        {% endwith %}
-
-      {% elif search_type == "artist" %}
-        {% with img=item.images.0.url|default:"" %}
-        <div class="sp-card">
-          {% if img %}<img src="{{ img }}" alt="{{ item.name }}" {% if search_type == "artist" %}style="border-radius:50%;padding:0.5rem;background:#f5f5f5"{% endif %}>
-          {% else %}<div class="sp-card-img-placeholder">🎤</div>{% endif %}
-          <div class="sp-card-body">
-            <div class="sp-card-title">{{ item.name }}</div>
-            <div class="sp-card-sub">{{ item.followers.total|default:0 }} followers</div>
-            <div class="sp-card-meta">Pop: {{ item.popularity }}</div>
-            {% if item.genres %}
-            <div class="sp-card-meta">{{ item.genres|join:", "|truncatechars:40 }}</div>
-            {% endif %}
-          </div>
-          <button
-            class="sp-add-btn"
-            data-kind="artist"
-            data-id="{{ item.id }}"
-            onclick="addToDb(this)"
-          >+ Add to DB</button>
-        </div>
-        {% endwith %}
+  <!-- Preview of fetched item -->
+  {% if preview %}
+  <div class="sp-preview">
+    {% if preview.image %}
+      <img src="{{ preview.image }}" alt="{{ preview.name }}"
+           {% if preview.kind == 'artist' %}class="circle"{% endif %}>
+    {% else %}
+      <div class="sp-preview-placeholder {% if preview.kind == 'artist' %}circle{% endif %}">
+        {% if preview.kind == 'track' %}🎵{% elif preview.kind == 'album' %}💿{% else %}🎤{% endif %}
+      </div>
+    {% endif %}
+    <div class="sp-preview-info">
+      <div class="sp-preview-kind">{{ preview.kind }}</div>
+      <div class="sp-preview-name">{{ preview.name }}</div>
+      <div class="sp-preview-sub">{{ preview.sub }}</div>
+      {% if preview.meta %}<div class="sp-preview-meta">{{ preview.meta }}</div>{% endif %}
+      {% if preview.popularity %}
+      <div class="sp-pop-bar">
+        <div class="sp-pop-fill" style="width:{{ preview.popularity }}%"></div>
+      </div>
       {% endif %}
-    {% endfor %}
+      <button
+        class="sp-add-btn"
+        data-kind="{{ preview.kind }}"
+        data-id="{{ preview.id }}"
+        onclick="addToDb(this)"
+      >+ Add to Database</button>
+    </div>
   </div>
-  {% elif query and not error and not not_connected %}
-  <p style="color:#666;">No results found for "{{ query }}".</p>
   {% endif %}
 
 </div>
 
-<!-- Toast notification -->
 <div id="sp-toast"></div>
 
 <script>
@@ -330,19 +213,17 @@
     t.textContent = msg;
     t.className = 'show ' + type;
     clearTimeout(t._hide);
-    t._hide = setTimeout(() => { t.className = ''; }, 3500);
+    t._hide = setTimeout(() => t.className = '', 3500);
   }
 
   function addToDb(btn) {
     btn.disabled = true;
     btn.textContent = 'Saving…';
-
-    const formData = new FormData();
-    formData.append('kind', btn.dataset.kind);
-    formData.append('spotify_id', btn.dataset.id);
-    formData.append('csrfmiddlewaretoken', CSRF);
-
-    fetch(SAVE_URL, { method: 'POST', body: formData })
+    const fd = new FormData();
+    fd.append('kind', btn.dataset.kind);
+    fd.append('spotify_id', btn.dataset.id);
+    fd.append('csrfmiddlewaretoken', CSRF);
+    fetch(SAVE_URL, { method: 'POST', body: fd })
       .then(r => r.json())
       .then(data => {
         if (data.ok) {
@@ -351,14 +232,14 @@
           showToast(data.message, 'success');
         } else {
           btn.disabled = false;
-          btn.textContent = '+ Add to DB';
+          btn.textContent = '+ Add to Database';
           showToast('Error: ' + data.error, 'error');
         }
       })
-      .catch(err => {
+      .catch(() => {
         btn.disabled = false;
-        btn.textContent = '+ Add to DB';
-        showToast('Network error', 'error');
+        btn.textContent = '+ Add to Database';
+        showToast('Network error — try again', 'error');
       });
   }
 </script>

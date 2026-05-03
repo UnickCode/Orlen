@@ -45,31 +45,104 @@ class TrackAdmin(admin.ModelAdmin):
 
 # ── Custom Spotify import views ────────────────────────────────────────────────
 
+import re
+
+
+def _parse_spotify_url(text):
+    """
+    Given a Spotify share URL, URI, or bare ID, return (kind, spotify_id).
+    Returns (None, None) if not recognised.
+
+    Supported formats:
+      https://open.spotify.com/track/4iV5W9uYEdYUVa79Axb7Rh
+      https://open.spotify.com/album/4iV5W9uYEdYUVa79Axb7Rh?si=...
+      https://open.spotify.com/artist/4iV5W9uYEdYUVa79Axb7Rh
+      spotify:track:4iV5W9uYEdYUVa79Axb7Rh
+      4iV5W9uYEdYUVa79Axb7Rh   (bare 22-char ID — type must be chosen by user)
+    """
+    text = text.strip()
+
+    # Full URL: open.spotify.com/{type}/{id}
+    m = re.search(r'open\.spotify\.com/(track|album|artist)/([A-Za-z0-9]+)', text)
+    if m:
+        return m.group(1), m.group(2)
+
+    # Spotify URI: spotify:{type}:{id}
+    m = re.match(r'spotify:(track|album|artist):([A-Za-z0-9]+)', text)
+    if m:
+        return m.group(1), m.group(2)
+
+    # Bare 22-char alphanumeric ID — return id only, kind unknown
+    if re.match(r'^[A-Za-z0-9]{22}$', text):
+        return 'unknown', text
+
+    return None, None
+
+
 def spotify_import_view(request):
     sp = _sp(request)
-    query = request.GET.get('q', '').strip()
-    search_type = request.GET.get('type', 'track')
-    results = []
+    url_input = request.GET.get('url', '').strip()
+    kind_override = request.GET.get('type', 'track')   # used when ID is bare
+    preview = None
     error = None
 
-    if query and sp:
-        try:
-            raw = sp.search(q=query, type=search_type, limit=20)
-            if search_type == 'track':
-                results = raw.get('tracks', {}).get('items', [])
-            elif search_type == 'album':
-                results = raw.get('albums', {}).get('items', [])
-            elif search_type == 'artist':
-                results = raw.get('artists', {}).get('items', [])
-        except Exception as e:
-            error = str(e)
+    if url_input and sp:
+        kind, spotify_id = _parse_spotify_url(url_input)
+
+        if kind == 'unknown':
+            kind = kind_override  # fall back to the selected type
+
+        if not kind or not spotify_id:
+            error = 'Could not parse that input. Paste a full Spotify link (e.g. https://open.spotify.com/track/…)'
+        else:
+            try:
+                if kind == 'track':
+                    data = sp.track(spotify_id)
+                    images = data.get('album', {}).get('images', [])
+                    preview = {
+                        'kind': 'track',
+                        'id': spotify_id,
+                        'name': data['name'],
+                        'sub': ', '.join(a['name'] for a in data.get('artists', [])),
+                        'meta': data.get('album', {}).get('name', ''),
+                        'image': images[0]['url'] if images else '',
+                        'popularity': data.get('popularity', 0),
+                    }
+                elif kind == 'album':
+                    data = sp.album(spotify_id)
+                    images = data.get('images', [])
+                    preview = {
+                        'kind': 'album',
+                        'id': spotify_id,
+                        'name': data['name'],
+                        'sub': ', '.join(a['name'] for a in data.get('artists', [])),
+                        'meta': f"{data.get('release_date', '')[:4]} · {data.get('album_type', '')}",
+                        'image': images[0]['url'] if images else '',
+                        'popularity': 0,
+                    }
+                elif kind == 'artist':
+                    data = sp.artist(spotify_id)
+                    images = data.get('images', [])
+                    preview = {
+                        'kind': 'artist',
+                        'id': spotify_id,
+                        'name': data['name'],
+                        'sub': f"{data.get('followers', {}).get('total', 0):,} followers",
+                        'meta': ', '.join(data.get('genres', [])[:3]),
+                        'image': images[0]['url'] if images else '',
+                        'popularity': data.get('popularity', 0),
+                    }
+                else:
+                    error = f'Unknown Spotify type: {kind}'
+            except Exception as e:
+                error = str(e)
 
     context = {
         **admin.site.each_context(request),
         'title': 'Import from Spotify',
-        'query': query,
-        'search_type': search_type,
-        'results': results,
+        'url_input': url_input,
+        'kind_override': kind_override,
+        'preview': preview,
         'error': error,
         'not_connected': sp is None,
     }
