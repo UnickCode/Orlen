@@ -44,7 +44,7 @@ class Album(models.Model):
 
 
 class Track(models.Model):
-    spotify_id = models.CharField(max_length=255, unique=True)
+    spotify_id = models.CharField(max_length=255, unique=False)
     name = models.CharField(max_length=255)
     artist = models.CharField(max_length=255)
     album = models.CharField(max_length=255, blank=True)
@@ -54,6 +54,9 @@ class Track(models.Model):
     )
     cover = models.URLField(blank=True)
     duration_ms = models.IntegerField(default=0)
+
+
+    
     preview_url = models.URLField(blank=True, null=True)
     audio_file = models.FileField(upload_to='tracks/', blank=True, null=True)
     popularity = models.IntegerField(default=0)

@@ -7,8 +7,8 @@ from .spotify import get_auth_manager, get_spotify_client, get_client_credential
 
 
 def index(request):
-    features = Feature.objects.all()
-    return render(request, 'index.html', {'features': features})
+    album = Album.objects.all()
+    return render(request, 'index.html', {'album': album})
 
 
 # ──────────────────────────────────────────────
