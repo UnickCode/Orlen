@@ -1,21 +1,13 @@
 kind = "api"
-previewPath = "/"
-title = "Django Backend"
+previewPath = "/node-api"
+title = "Node API Server"
 version = "1.0.0"
 id = "3B4_FFSkEVBkAeYMFRJ2e"
 
 [[services]]
-localPort = 8000
-name = "Django Backend"
-paths = ["/"]
-
-[services.development]
-run = "cd /home/runner/workspace/artifacts/django-backend && python manage.py runserver 0.0.0.0:8000"
-
-[[services]]
 localPort = 8080
 name = "API Server"
-paths = ["/api"]
+paths = ["/node-api"]
 
 [services.development]
 run = "pnpm --filter @workspace/api-server run dev"
@@ -36,4 +28,4 @@ PORT = "8080"
 NODE_ENV = "production"
 
 [services.production.health.startup]
-path = "/api/healthz"
+path = "/node-api/healthz"
