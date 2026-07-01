@@ -1,7 +1,6 @@
 kind = "web"
 previewPath = "/"
 title = "Django Backend"
-version = "1.0.0"
 
 [[services]]
 localPort = 8000

@@ -62,6 +62,8 @@ def spotify_profile(request):
 @require_GET
 def spotify_search(request):
     """Search the local database for tracks, artists, and albums."""
+    import json
+
     query = request.GET.get('q', '').strip()
     active_tab = request.GET.get('tab', 'tracks')
 
@@ -87,12 +89,31 @@ def spotify_search(request):
         t.duration_fmt = f"{secs // 60}:{secs % 60:02d}" if secs else ""
         tracks_with_duration.append(t)
 
+    # All playable tracks from DB for the player queue
+    all_tracks = Track.objects.filter(
+        Q(audio_file__isnull=False) | Q(preview_url__isnull=False)
+    ).exclude(audio_file='').exclude(preview_url='')
+
+    player_queue = []
+    for t in all_tracks:
+        audio_url = t.audio_file.url if t.audio_file else (t.preview_url or '')
+        if audio_url:
+            player_queue.append({
+                'id': t.id,
+                'name': t.name,
+                'artist': t.artist,
+                'cover': t.cover or '',
+                'audio_url': audio_url,
+                'duration_ms': t.duration_ms or 0,
+            })
+
     return render(request, 'music/spotify_search.html', {
         'query': query,
         'active_tab': active_tab,
         'tracks': tracks_with_duration,
         'albums': albums,
         'artists': artists,
+        'player_queue_json': json.dumps(player_queue),
     })
 
 

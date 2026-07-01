@@ -14,7 +14,6 @@
       min-height: 100vh;
     }
 
-    /* ── Nav ── */
     nav {
       display: flex;
       align-items: center;
@@ -29,7 +28,6 @@
     nav a:hover, nav a.active { color: #fff; }
     .nav-brand { color: #1db954; font-size: 1.4rem; font-weight: 900; letter-spacing: -0.5px; margin-right: auto; text-decoration: none; }
 
-    /* ── Search bar ── */
     .search-wrap { padding: 2rem 2rem 1rem; max-width: 700px; }
     .search-form { display: flex; gap: 0.75rem; }
     .search-input {
@@ -58,7 +56,6 @@
     }
     .search-btn:hover { background: #1ed760; transform: scale(1.03); }
 
-    /* ── Tabs ── */
     .tabs {
       display: flex;
       gap: 0.5rem;
@@ -77,11 +74,9 @@
     .tab:hover { color: #fff; background: #282828; }
     .tab.active { background: #fff; color: #000; }
 
-    /* ── Content ── */
     .content { padding: 1.5rem 2rem 4rem; }
     .count { font-size: 0.82rem; color: #6a6a6a; margin-bottom: 1.2rem; }
 
-    /* ── Track list ── */
     .track-list { display: flex; flex-direction: column; gap: 4px; }
     .track-item {
       display: flex;
@@ -90,9 +85,13 @@
       padding: 0.6rem 0.75rem;
       border-radius: 6px;
       transition: background 0.15s;
+      cursor: pointer;
     }
     .track-item:hover { background: #282828; }
+    .track-item.playing { background: #1a3a27; }
+    .track-item.playing .track-name { color: #1db954; }
     .track-num { width: 1.5rem; text-align: center; color: #6a6a6a; font-size: 0.9rem; flex-shrink: 0; }
+    .track-item.playing .track-num { color: #1db954; }
     .track-cover {
       width: 42px; height: 42px;
       border-radius: 4px;
@@ -116,11 +115,33 @@
     .track-artist { font-size: 0.8rem; color: #b3b3b3; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .track-album-col { flex: 1; min-width: 0; font-size: 0.82rem; color: #b3b3b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: none; }
     .track-duration { font-size: 0.82rem; color: #6a6a6a; flex-shrink: 0; }
-    .track-link { color: #1db954; font-size: 0.8rem; flex-shrink: 0; text-decoration: none; }
-    .track-link:hover { text-decoration: underline; }
+    .track-play-btn {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: #1db954;
+      color: #000;
+      font-size: 11px;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .track-item:hover .track-play-btn { opacity: 1; }
+    .track-item.playing .track-play-btn { opacity: 1; background: #fff; }
+    .no-audio-badge {
+      font-size: 0.7rem;
+      color: #555;
+      flex-shrink: 0;
+      padding: 2px 6px;
+      border: 1px solid #333;
+      border-radius: 4px;
+    }
     @media (min-width: 700px) { .track-album-col { display: block; } }
 
-    /* ── Card grid ── */
     .card-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -158,441 +179,241 @@
     .card-img-placeholder.circle { border-radius: 50%; }
     .card-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-sub { font-size: 0.78rem; color: #b3b3b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .card-play {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 40px; height: 40px;
-      background: #1db954;
-      border-radius: 50%;
-      margin-top: 0.5rem;
-      opacity: 0;
-      transition: opacity 0.2s, transform 0.2s;
-      transform: translateY(4px);
-    }
-    .card:hover .card-play { opacity: 1; transform: translateY(0); }
-    .card-play svg { fill: #000; width: 18px; height: 18px; }
 
-    /* ── Popularity bar ── */
     .popularity-bar { height: 3px; background: #333; border-radius: 2px; margin-top: 6px; overflow: hidden; }
     .popularity-fill { height: 100%; background: #1db954; border-radius: 2px; }
 
-    /* ── Empty state ── */
     .empty { text-align: center; padding: 4rem 1rem; color: #6a6a6a; }
     .empty h2 { font-size: 1.6rem; color: #fff; margin-bottom: 0.5rem; }
     .empty p { font-size: 0.95rem; }
     .empty a { color: #1db954; text-decoration: none; }
     .empty a:hover { text-decoration: underline; }
 
+    .app { display: flex; height: calc(100vh - 56px); }
 
-    .app{
-      display:flex;
-      height:100vh;
+    .sidebar {
+      width: 260px;
+      background: #0f0f0f;
+      border-right: 1px solid #27272a;
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      flex-shrink: 0;
     }
 
-    /* SIDEBAR */
+    .logo { font-size: 28px; font-weight: bold; margin-bottom: 30px; }
 
-    .sidebar{
-      width:280px;
-      background:#0f0f0f;
-      border-right:1px solid #27272a;
-      padding:25px;
-      display:flex;
-      flex-direction:column;
-      justify-content:space-between;
+    .menu { display: flex; flex-direction: column; gap: 10px; }
+    .menu-item {
+      padding: 12px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.3s;
+      color: #d4d4d8;
+      font-size: 0.9rem;
+    }
+    .menu-item:hover { background: #18181b; }
+    .menu-item.active-menu { background: #1DB954; color: black; font-weight: bold; }
+
+    .recent-title {
+      margin-top: 30px;
+      color: #71717a;
+      letter-spacing: 3px;
+      font-size: 11px;
+      margin-bottom: 15px;
     }
 
-    .logo{
-      font-size:32px;
-      font-weight:bold;
-      margin-bottom:40px;
+    .recent-track {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-bottom: 6px;
+    }
+    .recent-track:hover { background: #18181b; }
+    .recent-track img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; }
+    .recent-track .r-name { font-size: 0.85rem; }
+    .recent-track .r-artist { color: #71717a; font-size: 12px; }
+
+    .upgrade {
+      background: #18181b;
+      padding: 18px;
+      border-radius: 20px;
+      border: 1px solid #27272a;
+      margin-top: 20px;
+    }
+    .upgrade p { font-size: 0.85rem; margin-bottom: 8px; }
+    .upgrade button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 14px;
+      background: #1DB954;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
     }
 
-    .menu{
-      display:flex;
-      flex-direction:column;
-      gap:15px;
+    .main { flex: 1; overflow-y: auto; padding-bottom: 20px; }
+
+    /* ── PLAYER ── */
+    .player {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 88px;
+      background: #0d0d0d;
+      border-top: 1px solid #27272a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 100;
     }
 
-    .menu-item{
-      padding:14px 18px;
-      border-radius:16px;
-      cursor:pointer;
-      transition:0.3s;
-      color:#d4d4d8;
+    .player-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 280px;
+      min-width: 0;
+    }
+    .player-cover {
+      width: 54px; height: 54px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #282828;
+    }
+    .player-cover-placeholder {
+      width: 54px; height: 54px;
+      border-radius: 10px;
+      background: #282828;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      color: #555;
+    }
+    .player-track-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .player-track-artist {
+      font-size: 0.75rem;
+      color: #b3b3b3;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .menu-item:hover{
-      background:#18181b;
+    .player-center {
+      flex: 1;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
     }
 
-    .active{
-      background:#1DB954;
-      color:black;
-      font-weight:bold;
+    .control-buttons {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .ctrl-btn {
+      background: none;
+      border: none;
+      color: #b3b3b3;
+      font-size: 18px;
+      cursor: pointer;
+      transition: color 0.15s, transform 0.1s;
+      padding: 4px;
+    }
+    .ctrl-btn:hover { color: #fff; transform: scale(1.1); }
+    .ctrl-btn.active-ctrl { color: #1db954; }
+    .play-pause-btn {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: #fff;
+      color: #000;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .play-pause-btn:hover { transform: scale(1.06); background: #f0f0f0; }
+
+    .progress-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .time-label { font-size: 11px; color: #6a6a6a; flex-shrink: 0; width: 36px; text-align: center; }
+    .progress-bar-wrap {
+      flex: 1;
+      height: 4px;
+      background: #3e3e3e;
+      border-radius: 2px;
+      cursor: pointer;
+      position: relative;
+    }
+    .progress-bar-wrap:hover { height: 6px; }
+    .progress-bar-fill {
+      height: 100%;
+      background: #1db954;
+      border-radius: 2px;
+      pointer-events: none;
+      transition: width 0.1s linear;
     }
 
-    .recent-title{
-      margin-top:50px;
-      color:#71717a;
-      letter-spacing:3px;
-      font-size:12px;
-      margin-bottom:20px;
+    .player-right {
+      width: 200px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 14px;
+    }
+    .volume-icon { color: #b3b3b3; font-size: 18px; flex-shrink: 0; }
+    .volume-slider {
+      -webkit-appearance: none;
+      width: 90px;
+      height: 4px;
+      border-radius: 2px;
+      background: #3e3e3e;
+      outline: none;
+      cursor: pointer;
+    }
+    .volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: #fff;
+      cursor: pointer;
     }
 
-    .recent-track{
-      display:flex;
-      align-items:center;
-      gap:12px;
-      padding:10px;
-      border-radius:12px;
-      cursor:pointer;
-      transition:0.3s;
-      margin-bottom:10px;
+    .no-tracks-msg {
+      padding: 2rem;
+      color: #6a6a6a;
+      font-size: 0.85rem;
+      text-align: center;
     }
-
-    .recent-track:hover{
-      background:#18181b;
-    }
-
-    .recent-track img{
-      width:50px;
-      height:50px;
-      border-radius:10px;
-      object-fit:cover;
-    }
-
-    .artist{
-      color:#71717a;
-      font-size:13px;
-    }
-
-    .upgrade{
-      background:#18181b;
-      padding:20px;
-      border-radius:24px;
-      border:1px solid #27272a;
-    }
-
-    .upgrade button{
-      width:100%;
-      padding:14px;
-      border:none;
-      border-radius:18px;
-      background:#1DB954;
-      color:black;
-      font-weight:bold;
-      cursor:pointer;
-      margin-top:10px;
-    }
-
-    /* MAIN */
-
-    .main{
-      flex:1;
-      overflow-y:auto;
-      padding-bottom:120px;
-    }
-
-    /* HERO */
-
-    .hero{
-      height:420px;
-      position:relative;
-      overflow:hidden;
-    }
-
-    .hero img.bg{
-      position:absolute;
-      width:100%;
-      height:100%;
-      object-fit:cover;
-      opacity:0.4;
-    }
-
-    .overlay{
-      position:absolute;
-      inset:0;
-      background:linear-gradient(to bottom, transparent, black);
-    }
-
-    .hero-content{
-      position:relative;
-      z-index:10;
-      height:100%;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      padding:0 60px;
-    }
-
-    .hero-left{
-      max-width:600px;
-    }
-
-    .small-text{
-      letter-spacing:5px;
-      font-size:13px;
-      color:#d4d4d8;
-      margin-bottom:20px;
-    }
-
-    .hero-title{
-      font-size:72px;
-      font-weight:900;
-      line-height:1.1;
-      margin-bottom:25px;
-    }
-
-    .green{
-      color:#1DB954;
-    }
-
-    .hero-desc{
-      color:#d4d4d8;
-      font-size:18px;
-      line-height:1.7;
-      margin-bottom:30px;
-    }
-
-    .buttons{
-      display:flex;
-      gap:20px;
-    }
-
-    .play-btn{
-      background:#1DB954;
-      color:black;
-      border:none;
-      padding:18px 35px;
-      border-radius:40px;
-      font-weight:bold;
-      cursor:pointer;
-    }
-
-    .explore-btn{
-      background:transparent;
-      border:1px solid #71717a;
-      color:white;
-      padding:18px 35px;
-      border-radius:40px;
-      cursor:pointer;
-    }
-
-    /* FLOATING IMAGES */
-
-    .floating{
-      position:relative;
-      width:420px;
-      height:320px;
-    }
-
-    .floating img{
-      width:220px;
-      height:220px;
-      border-radius:30px;
-      object-fit:cover;
-      position:absolute;
-      transition:0.5s;
-      box-shadow:0 20px 40px rgba(0,0,0,0.5);
-    }
-
-    .img1{
-      top:0;
-      left:20px;
-      transform:rotate(-10deg);
-    }
-
-    .img2{
-      top:60px;
-      right:0;
-      transform:rotate(12deg);
-    }
-
-    .img3{
-      bottom:0;
-      left:90px;
-      transform:rotate(8deg);
-    }
-
-    .floating img:hover{
-      transform:rotate(0deg) scale(1.05);
-    }
-
-    /* TRENDING */
-
-    .section{
-      padding:40px 60px;
-    }
-
-    .section-header{
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      margin-bottom:30px;
-    }
-
-    .section-header h2{
-      font-size:38px;
-    }
-
-    .view-all{
-      color:#1DB954;
-      cursor:pointer;
-    }
-
-    .songs{
-      display:grid;
-      grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-      gap:25px;
-    }
-
-    .song-card{
-      background:#111111;
-      border:1px solid #27272a;
-      border-radius:30px;
-      overflow:hidden;
-      transition:0.3s;
-      cursor:pointer;
-    }
-
-    .song-card:hover{
-      transform:translateY(-10px);
-    }
-
-    .song-image{
-      position:relative;
-    }
-
-    .song-image img{
-      width:100%;
-      height:260px;
-      object-fit:cover;
-    }
-
-    .play-icon{
-      position:absolute;
-      bottom:20px;
-      right:20px;
-      width:60px;
-      height:60px;
-      border-radius:50%;
-      background:#1DB954;
-      color:black;
-      border:none;
-      font-size:20px;
-      cursor:pointer;
-      opacity:0;
-      transition:0.3s;
-    }
-
-    .song-card:hover .play-icon{
-      opacity:1;
-    }
-
-    .song-info{
-      padding:20px;
-    }
-
-    .song-info h3{
-      margin-bottom:8px;
-    }
-
-    .song-info p{
-      color:#71717a;
-    }
-
-    /* PLAYER */
-
-    .player{
-      position:fixed;
-      bottom:0;
-      left:0;
-      right:0;
-      height:90px;
-      background:#0d0d0d;
-      border-top:1px solid #27272a;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      padding:0 30px;
-    }
-
-    .current{
-      display:flex;
-      align-items:center;
-      gap:15px;
-      width:300px;
-    }
-
-    .current img{
-      width:60px;
-      height:60px;
-      border-radius:14px;
-      object-fit:cover;
-    }
-
-    .controls{
-      flex:1;
-      max-width:700px;
-      display:flex;
-      flex-direction:column;
-      align-items:center;
-    }
-
-    .control-buttons{
-      display:flex;
-      gap:25px;
-      margin-bottom:10px;
-    }
-
-    .control-buttons button{
-      background:none;
-      border:none;
-      color:white;
-      font-size:22px;
-      cursor:pointer;
-    }
-
-    .main-play{
-      width:50px;
-      height:50px;
-      border-radius:50%;
-      border:none;
-      background:white;
-      color:black;
-    }
-
-    .progress{
-      width:100%;
-      display:flex;
-      align-items:center;
-      gap:10px;
-      color:#71717a;
-      font-size:12px;
-    }
-
-    .bar{
-      flex:1;
-      height:5px;
-      background:#27272a;
-      border-radius:10px;
-      overflow:hidden;
-    }
-
-    .bar-fill{
-      width:45%;
-      height:100%;
-      background:#1DB954;
-    }
-
-    .right-controls{
-      width:300px;
-      display:flex;
-      justify-content:flex-end;
-      gap:20px;
-      color:#71717a;
-    }
+    .no-tracks-msg a { color: #1db954; text-decoration: none; }
   </style>
 </head>
 <body>
@@ -610,327 +431,404 @@
   {% endif %}
 </nav>
 
+<div class="app">
 
-
-  <div class="app">
-
-    <!-- SIDEBAR -->
-
-    <aside class="sidebar">
-
-      <div>
-
-        <h1 class="logo">SoundWave</h1>
-
-        <div class="menu">
-          <div class="menu-item active">Home</div>
-          <div class="menu-item">Library</div>
-          <div class="menu-item">Playlists</div>
-        </div>
-
-        <h3 class="recent-title">RECENTLY PLAYED</h3>
-
-        <div class="recent-track">
-          <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?q=80&w=1200&auto=format&fit=crop">
-          <div>
-            <p>Midnight Echoes</p>
-            <span class="artist">Nova Dreams</span>
-          </div>
-        </div>
-
-        <div class="recent-track">
-          <img src="https://images.unsplash.com/photo-1501612780327-45045538702b?q=80&w=1200&auto=format&fit=crop">
-          <div>
-            <p>Neon Lights</p>
-            <span class="artist">Skyline</span>
-          </div>
-        </div>
-
-        <div class="recent-track">
-          <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=1200&auto=format&fit=crop">
-          <div>
-            <p>Ocean Waves</p>
-            <span class="artist">Luna</span>
-          </div>
-        </div>
-
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <h1 class="logo">SoundWave</h1>
+      <div class="menu">
+        <div class="menu-item active-menu">Home</div>
+        <div class="menu-item">Library</div>
+        <div class="menu-item">Playlists</div>
       </div>
-
-      <div class="upgrade">
-        <p>Upgrade Plan</p>
-        <button>Go Premium</button>
+      <h3 class="recent-title">RECENTLY PLAYED</h3>
+      <div id="sidebar-recent">
+        <p style="color:#555;font-size:0.8rem;">Play a track to see it here.</p>
       </div>
+    </div>
+    <div class="upgrade">
+      <p>Upgrade Plan</p>
+      <button>Go Premium</button>
+    </div>
+  </aside>
 
-    </aside>
+  <!-- MAIN -->
+  <main class="main">
+    <div class="search-wrap">
+      <form class="search-form" method="GET" action="">
+        <input
+          class="search-input"
+          type="text"
+          name="q"
+          value="{{ query }}"
+          placeholder="Search your music library…"
+          autofocus
+        >
+        <input type="hidden" name="tab" value="{{ active_tab }}">
+        <button class="search-btn" type="submit">Search</button>
+      </form>
+    </div>
 
-    <!-- MAIN -->
+    {% if query %}
 
-    <main class="main">
-      <!-- Search bar -->
-      <div class="search-wrap">
-        <form class="search-form" method="GET" action="">
-          <input
-            class="search-input"
-            type="text"
-            name="q"
-            value="{{ query }}"
-            placeholder="Search your music library…"
-            autofocus
-          >
-          <input type="hidden" name="tab" value="{{ active_tab }}">
-          <button class="search-btn" type="submit">Search</button>
-        </form>
-      </div>
-      <!-- HERO -->
+    <div class="tabs">
+      <a class="tab {% if active_tab == 'tracks' %}active{% endif %}" href="?q={{ query }}&tab=tracks">
+        Tracks ({{ tracks|length }})
+      </a>
+      <a class="tab {% if active_tab == 'albums' %}active{% endif %}" href="?q={{ query }}&tab=albums">
+        Albums ({{ albums|length }})
+      </a>
+      <a class="tab {% if active_tab == 'artists' %}active{% endif %}" href="?q={{ query }}&tab=artists">
+        Artists ({{ artists|length }})
+      </a>
+    </div>
 
-      <section class="hero">
+    <div class="content">
 
-       
-
-        {% if query %}
-
-        <!-- Tabs -->
-        <div class="tabs">
-          <a class="tab {% if active_tab == 'tracks' %}active{% endif %}"
-             href="?q={{ query }}&tab=tracks">
-            Tracks ({{ tracks|length }})
-          </a>
-          <a class="tab {% if active_tab == 'albums' %}active{% endif %}"
-             href="?q={{ query }}&tab=albums">
-            Albums ({{ albums|length }})
-          </a>
-          <a class="tab {% if active_tab == 'artists' %}active{% endif %}"
-             href="?q={{ query }}&tab=artists">
-            Artists ({{ artists|length }})
-          </a>
-        </div>
-
-        <div class="content">
-
-          <!-- ── Tracks ── -->
-          {% if active_tab == 'tracks' %}
-            {% if tracks %}
-              <p class="count">{{ tracks|length }} result{{ tracks|length|pluralize }} for "{{ query }}"</p>
-              <div class="track-list">
-                {% for track in tracks reversed %}
-                  <div class="track-item">
-                    <span class="track-num">{{ forloop.counter }}</span>
-                    {% if track.cover %}
-                      <img class="track-cover" src="{{ track.cover }}" alt="{{ track.name }}">
-                    {% else %}
-                      <div class="track-cover-placeholder">♪</div>
-                    {% endif %}
-                    <div class="track-info">
-                      <div class="track-name">{{ track.name }}</div>
-                      <div class="track-artist">{{ track.artist }}</div>
-                    </div>
-                    <div class="track-album-col">{{ track.album }}</div>
-                    <span class="track-duration">{{ track.duration_fmt }}</span>
-                    {% if track.spotify_url %}
-                      <a class="track-link" href="{{ track.spotify_url }}" target="_blank" rel="noopener">Open ↗</a>
-                    {% endif %}
-                  </div>
-                {% endfor %}
+      {% if active_tab == 'tracks' %}
+        {% if tracks %}
+          <p class="count">{{ tracks|length }} result{{ tracks|length|pluralize }} for "{{ query }}"</p>
+          <div class="track-list">
+            {% for track in tracks %}
+              <div class="track-item"
+                   data-track-id="{{ track.id }}"
+                   data-name="{{ track.name }}"
+                   data-artist="{{ track.artist }}"
+                   data-cover="{{ track.cover }}"
+                   data-audio="{{ track.audio_file.url|default:'' }}{% if not track.audio_file %}{{ track.preview_url|default:'' }}{% endif %}"
+                   onclick="playTrackById({{ track.id }})">
+                <span class="track-num">{{ forloop.counter }}</span>
+                {% if track.cover %}
+                  <img class="track-cover" src="{{ track.cover }}" alt="{{ track.name }}">
+                {% else %}
+                  <div class="track-cover-placeholder">♪</div>
+                {% endif %}
+                <div class="track-info">
+                  <div class="track-name">{{ track.name }}</div>
+                  <div class="track-artist">{{ track.artist }}</div>
+                </div>
+                <div class="track-album-col">{{ track.album }}</div>
+                <span class="track-duration">{{ track.duration_fmt }}</span>
+                {% if track.audio_file or track.preview_url %}
+                  <button class="track-play-btn" onclick="event.stopPropagation(); playTrackById({{ track.id }})">▶</button>
+                {% else %}
+                  <span class="no-audio-badge">no audio</span>
+                {% endif %}
               </div>
-            {% else %}
-              <div class="empty">
-                <h2>No tracks found</h2>
-                <p>No tracks matching "{{ query }}" in your library.<br>
-                   <a href="/admin/music/spotify-import/?q={{ query }}&type=track">Import from Spotify →</a>
-                </p>
-              </div>
-            {% endif %}
-
-          <!-- ── Albums ── -->
-          {% elif active_tab == 'albums' %}
-            {% if albums %}
-              <p class="count">{{ albums.count }} result{{ albums.count|pluralize }} for "{{ query }}"</p>
-              <div class="card-grid">
-                {% for album in albums %}
-                  <a class="card" href="{{ album.spotify_url }}" target="_blank" rel="noopener">
-                    {% if album.cover %}
-                      <img class="card-img" src="{{ album.cover }}" alt="{{ album.title }}">
-                    {% else %}
-                      <div class="card-img-placeholder">💿</div>
-                    {% endif %}
-                    <div class="card-title">{{ album.title }}</div>
-                    <div class="card-sub">{{ album.release_date|slice:":4" }}{% if album.release_date %} · {% endif %}{{ album.artist }}</div>
-                    <div class="card-play">
-                      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                    </div>
-                  </a>
-                {% endfor %}
-              </div>
-            {% else %}
-              <div class="empty">
-                <h2>No albums found</h2>
-                <p>No albums matching "{{ query }}" in your library.<br>
-                   <a href="/admin/music/spotify-import/?q={{ query }}&type=album">Import from Spotify →</a>
-                </p>
-              </div>
-            {% endif %}
-
-          <!-- ── Artists ── -->
-          {% elif active_tab == 'artists' %}
-            {% if artists %}
-              <p class="count">{{ artists.count }} result{{ artists.count|pluralize }} for "{{ query }}"</p>
-              <div class="card-grid">
-                {% for artist in artists %}
-                  <a class="card" href="{{ artist.spotify_url }}" target="_blank" rel="noopener">
-                    {% if artist.image %}
-                      <img class="card-img circle" src="{{ artist.image }}" alt="{{ artist.name }}">
-                    {% else %}
-                      <div class="card-img-placeholder circle">🎤</div>
-                    {% endif %}
-                    <div class="card-title">{{ artist.name }}</div>
-                    <div class="card-sub">{{ artist.followers|default:"0" }} followers</div>
-                    {% if artist.popularity %}
-                      <div class="popularity-bar">
-                        <div class="popularity-fill" style="width:{{ artist.popularity }}%"></div>
-                      </div>
-                    {% endif %}
-                  </a>
-                {% endfor %}
-              </div>
-            {% else %}
-              <div class="empty">
-                <h2>No artists found</h2>
-                <p>No artists matching "{{ query }}" in your library.<br>
-                   <a href="/admin/music/spotify-import/?q={{ query }}&type=artist">Import from Spotify →</a>
-                </p>
-              </div>
-            {% endif %}
-          {% endif %}
-
-        </div>
-
+            {% endfor %}
+          </div>
         {% else %}
-        <div class="content">
           <div class="empty">
-            <h2>Search your library</h2>
-            <p>Search the tracks, albums, and artists you've imported.<br>
-               Add more via the <a href="/admin/music/spotify-import/">admin import tool</a>.
+            <h2>No tracks found</h2>
+            <p>No tracks matching "{{ query }}" in your library.<br>
+               <a href="/admin/music/spotify-import/?q={{ query }}&type=track">Import from Spotify →</a>
             </p>
           </div>
-        </div>
         {% endif %}
 
-
-
-       
-        
-
-         
-      </section>
-
-      <!-- TRENDING -->
-
-      <section class="section">
-
-        <div class="section-header">
-          <h2>TRENDING ALBUM</h2>
-          <p class="view-all">View All</p>
-        </div>
-
-        <div class="songs">
-
-          <div class="song-card">
-            <div class="song-image">
-              <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?q=80&w=1200&auto=format&fit=crop">
-              <button class="play-icon">▶</button>
-            </div>
-
-            <div class="song-info">
-              <h3>Midnight Echoes</h3>
-              <p>Nova Dreams</p>
-            </div>
+      {% elif active_tab == 'albums' %}
+        {% if albums %}
+          <p class="count">{{ albums.count }} result{{ albums.count|pluralize }} for "{{ query }}"</p>
+          <div class="card-grid">
+            {% for album in albums %}
+              <a class="card" href="{{ album.spotify_url }}" target="_blank" rel="noopener">
+                {% if album.cover %}
+                  <img class="card-img" src="{{ album.cover }}" alt="{{ album.title }}">
+                {% else %}
+                  <div class="card-img-placeholder">💿</div>
+                {% endif %}
+                <div class="card-title">{{ album.title }}</div>
+                <div class="card-sub">{{ album.release_date|slice:":4" }}{% if album.release_date %} · {% endif %}{{ album.artist }}</div>
+              </a>
+            {% endfor %}
           </div>
-
-          <div class="song-card">
-            <div class="song-image">
-              <img src="https://images.unsplash.com/photo-1501612780327-45045538702b?q=80&w=1200&auto=format&fit=crop">
-              <button class="play-icon">▶</button>
-            </div>
-
-            <div class="song-info">
-              <h3>Neon Lights</h3>
-              <p>Skyline</p>
-            </div>
+        {% else %}
+          <div class="empty">
+            <h2>No albums found</h2>
+            <p>No albums matching "{{ query }}" in your library.<br>
+               <a href="/admin/music/spotify-import/?q={{ query }}&type=album">Import from Spotify →</a>
+            </p>
           </div>
+        {% endif %}
 
-          <div class="song-card">
-            <div class="song-image">
-              <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=1200&auto=format&fit=crop">
-              <button class="play-icon">▶</button>
-            </div>
-
-            <div class="song-info">
-              <h3>Ocean Waves</h3>
-              <p>Luna</p>
-            </div>
+      {% elif active_tab == 'artists' %}
+        {% if artists %}
+          <p class="count">{{ artists.count }} result{{ artists.count|pluralize }} for "{{ query }}"</p>
+          <div class="card-grid">
+            {% for artist in artists %}
+              <a class="card" href="{{ artist.spotify_url }}" target="_blank" rel="noopener">
+                {% if artist.image %}
+                  <img class="card-img circle" src="{{ artist.image }}" alt="{{ artist.name }}">
+                {% else %}
+                  <div class="card-img-placeholder circle">🎤</div>
+                {% endif %}
+                <div class="card-title">{{ artist.name }}</div>
+                <div class="card-sub">{{ artist.followers|default:"0" }} followers</div>
+                {% if artist.popularity %}
+                  <div class="popularity-bar">
+                    <div class="popularity-fill" style="width:{{ artist.popularity }}%"></div>
+                  </div>
+                {% endif %}
+              </a>
+            {% endfor %}
           </div>
+        {% else %}
+          <div class="empty">
+            <h2>No artists found</h2>
+            <p>No artists matching "{{ query }}" in your library.<br>
+               <a href="/admin/music/spotify-import/?q={{ query }}&type=artist">Import from Spotify →</a>
+            </p>
+          </div>
+        {% endif %}
+      {% endif %}
 
-        </div>
+    </div>
 
-      </section>
+    {% else %}
+    <div class="content">
+      <div class="empty">
+        <h2>Search your library</h2>
+        <p>Search the tracks, albums, and artists you've imported.<br>
+           Add more via the <a href="/admin/music/spotify-import/">admin import tool</a>.
+        </p>
+      </div>
+    </div>
+    {% endif %}
 
-    </main>
+  </main>
+</div>
 
+<!-- PLAYER -->
+<div class="player">
+
+  <!-- Left: current track info -->
+  <div class="player-left">
+    <div class="player-cover-placeholder" id="player-cover-wrap">♪</div>
+    <div style="min-width:0;">
+      <div class="player-track-name" id="player-track-name">No track selected</div>
+      <div class="player-track-artist" id="player-track-artist">—</div>
+    </div>
   </div>
 
-  <!-- PLAYER -->
-
-  <div class="player">
-
-    <div class="current">
-
-      <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=1200&auto=format&fit=crop">
-
-      <div>
-        <h4>Ocean Waves</h4>
-        <p class="artist">Luna</p>
-      </div>
-
+  <!-- Center: controls + progress -->
+  <div class="player-center">
+    <div class="control-buttons">
+      <button class="ctrl-btn" id="btn-repeat" title="Repeat" onclick="toggleRepeat()">🔁</button>
+      <button class="ctrl-btn" id="btn-prev" title="Previous" onclick="playPrev()">⏮</button>
+      <button class="play-pause-btn" id="btn-playpause" onclick="togglePlayPause()">▶</button>
+      <button class="ctrl-btn" id="btn-stop" title="Stop" onclick="stopPlayback()">⏹</button>
+      <button class="ctrl-btn" id="btn-next" title="Next" onclick="playNext()">⏭</button>
     </div>
-
-    <div class="controls">
-
-      <div class="control-buttons">
-        <button>⏮</button>
-        <button class="main-play">▶</button>
-        <button>⏭</button>
+    <div class="progress-row">
+      <span class="time-label" id="time-current">0:00</span>
+      <div class="progress-bar-wrap" id="progress-bar" onclick="seekTo(event)">
+        <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
       </div>
-
-      <div class="progress">
-
-        <span>1:12</span>
-
-        <div class="bar">
-          <div class="bar-fill"></div>
-        </div>
-
-        <span>3:45</span>
-
-      </div>
-
+      <span class="time-label" id="time-total">0:00</span>
     </div>
-
-    <div class="right-controls">
-      <button>🔀</button>
-      <button>🔁</button>
-      <button>🔊</button>
-    </div>
-
   </div>
 
+  <!-- Right: volume -->
+  <div class="player-right">
+    <span class="volume-icon">🔊</span>
+    <input class="volume-slider" type="range" min="0" max="1" step="0.02" value="1" oninput="setVolume(this.value)">
+  </div>
 
+</div>
 
+<!-- Hidden audio element -->
+<audio id="audio-player" preload="auto"></audio>
 
 <script>
+  const QUEUE = {{ player_queue_json|safe }};
+  let currentIndex = -1;
+  let isRepeat = false;
+  const audio = document.getElementById('audio-player');
+
+  function fmtTime(secs) {
+    secs = Math.floor(secs || 0);
+    return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+  }
+
+  function updatePlayerUI(track) {
+    document.getElementById('player-track-name').textContent = track.name;
+    document.getElementById('player-track-artist').textContent = track.artist;
+
+    const wrap = document.getElementById('player-cover-wrap');
+    if (track.cover) {
+      wrap.outerHTML = `<img class="player-cover" id="player-cover-wrap" src="${track.cover}" alt="${track.name}">`;
+    } else {
+      if (wrap.tagName === 'IMG') {
+        wrap.outerHTML = `<div class="player-cover-placeholder" id="player-cover-wrap">♪</div>`;
+      }
+    }
+
+    document.getElementById('time-total').textContent =
+      track.duration_ms ? fmtTime(track.duration_ms / 1000) : '0:00';
+
+    addToRecent(track);
+  }
+
+  function setPlayingRow(trackId) {
+    document.querySelectorAll('.track-item').forEach(el => {
+      el.classList.remove('playing');
+      const btn = el.querySelector('.track-play-btn');
+      if (btn) btn.textContent = '▶';
+    });
+    if (trackId !== null) {
+      const row = document.querySelector(`.track-item[data-track-id="${trackId}"]`);
+      if (row) {
+        row.classList.add('playing');
+        const btn = row.querySelector('.track-play-btn');
+        if (btn) btn.textContent = '⏸';
+      }
+    }
+  }
+
+  function playByIndex(idx) {
+    if (QUEUE.length === 0) return;
+    idx = ((idx % QUEUE.length) + QUEUE.length) % QUEUE.length;
+    currentIndex = idx;
+    const track = QUEUE[idx];
+    audio.src = track.audio_url;
+    audio.load();
+    audio.play().catch(() => {});
+    updatePlayerUI(track);
+    setPlayingRow(track.id);
+    document.getElementById('btn-playpause').textContent = '⏸';
+  }
+
+  function playTrackById(dbId) {
+    const idx = QUEUE.findIndex(t => t.id === dbId);
+    if (idx === -1) {
+      alert('This track has no audio file. Upload one via the admin import tool.');
+      return;
+    }
+    if (currentIndex === idx) {
+      togglePlayPause();
+      return;
+    }
+    playByIndex(idx);
+  }
+
+  function togglePlayPause() {
+    if (QUEUE.length === 0) return;
+    if (currentIndex === -1) { playByIndex(0); return; }
+    if (audio.paused) {
+      audio.play().catch(() => {});
+      document.getElementById('btn-playpause').textContent = '⏸';
+      const row = document.querySelector('.track-item.playing .track-play-btn');
+      if (row) row.textContent = '⏸';
+    } else {
+      audio.pause();
+      document.getElementById('btn-playpause').textContent = '▶';
+      const row = document.querySelector('.track-item.playing .track-play-btn');
+      if (row) row.textContent = '▶';
+    }
+  }
+
+  function stopPlayback() {
+    audio.pause();
+    audio.currentTime = 0;
+    document.getElementById('btn-playpause').textContent = '▶';
+    document.getElementById('progress-fill').style.width = '0%';
+    document.getElementById('time-current').textContent = '0:00';
+    setPlayingRow(null);
+    currentIndex = -1;
+    document.getElementById('player-track-name').textContent = 'No track selected';
+    document.getElementById('player-track-artist').textContent = '—';
+    const wrap = document.getElementById('player-cover-wrap');
+    if (wrap.tagName === 'IMG') {
+      wrap.outerHTML = `<div class="player-cover-placeholder" id="player-cover-wrap">♪</div>`;
+    }
+  }
+
+  function playNext() {
+    if (QUEUE.length === 0) return;
+    playByIndex(currentIndex + 1);
+  }
+
+  function playPrev() {
+    if (QUEUE.length === 0) return;
+    if (audio.currentTime > 3) {
+      audio.currentTime = 0;
+    } else {
+      playByIndex(currentIndex - 1);
+    }
+  }
+
+  function toggleRepeat() {
+    isRepeat = !isRepeat;
+    audio.loop = isRepeat;
+    document.getElementById('btn-repeat').classList.toggle('active-ctrl', isRepeat);
+  }
+
+  function seekTo(e) {
+    if (!audio.duration) return;
+    const bar = document.getElementById('progress-bar');
+    const ratio = e.offsetX / bar.offsetWidth;
+    audio.currentTime = ratio * audio.duration;
+  }
+
+  function setVolume(val) {
+    audio.volume = parseFloat(val);
+  }
+
+  audio.addEventListener('timeupdate', () => {
+    if (!audio.duration) return;
+    const pct = (audio.currentTime / audio.duration) * 100;
+    document.getElementById('progress-fill').style.width = `${pct}%`;
+    document.getElementById('time-current').textContent = fmtTime(audio.currentTime);
+  });
+
+  audio.addEventListener('ended', () => {
+    if (!isRepeat) {
+      if (currentIndex < QUEUE.length - 1) {
+        playByIndex(currentIndex + 1);
+      } else {
+        document.getElementById('btn-playpause').textContent = '▶';
+        setPlayingRow(null);
+      }
+    }
+  });
+
+  audio.addEventListener('loadedmetadata', () => {
+    document.getElementById('time-total').textContent = fmtTime(audio.duration);
+  });
+
+  const recentTracks = [];
+  function addToRecent(track) {
+    const exists = recentTracks.findIndex(t => t.id === track.id);
+    if (exists !== -1) recentTracks.splice(exists, 1);
+    recentTracks.unshift(track);
+    if (recentTracks.length > 5) recentTracks.pop();
+    renderRecent();
+  }
+  function renderRecent() {
+    const el = document.getElementById('sidebar-recent');
+    el.innerHTML = recentTracks.map(t => `
+      <div class="recent-track" onclick="playTrackById(${t.id})">
+        ${t.cover
+          ? `<img src="${t.cover}" alt="${t.name}">`
+          : `<div style="width:44px;height:44px;border-radius:8px;background:#282828;display:flex;align-items:center;justify-content:center;color:#555;flex-shrink:0;">♪</div>`
+        }
+        <div>
+          <p class="r-name">${t.name}</p>
+          <span class="r-artist">${t.artist}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
   document.querySelector('.search-form').addEventListener('submit', function() {
     const activeTab = new URLSearchParams(window.location.search).get('tab') || 'tracks';
     this.querySelector('[name="tab"]').value = activeTab;
   });
+
+  if (QUEUE.length === 0) {
+    console.log('No playable tracks in database yet. Upload audio files via the admin import tool.');
+  }
 </script>
 
 </body>
