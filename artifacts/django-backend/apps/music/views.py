@@ -1,4 +1,5 @@
-from django.shortcuts import render, redirect
+import json
+from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
 from django.db.models import Q
@@ -16,7 +17,6 @@ def index(request):
 # ──────────────────────────────────────────────
 
 def spotify_login(request):
-    """Redirect the user to Spotify's login page."""
     next_url = request.GET.get('next', '')
     if next_url:
         request.session['spotify_next'] = next_url
@@ -26,7 +26,6 @@ def spotify_login(request):
 
 
 def spotify_callback(request):
-    """Handle the redirect back from Spotify and store the token."""
     code = request.GET.get('code')
     error = request.GET.get('error')
 
@@ -40,36 +39,51 @@ def spotify_callback(request):
 
 
 def spotify_logout(request):
-    """Clear the Spotify token from the session."""
     request.session.pop('spotify_token', None)
     return redirect('index')
 
 
 # ──────────────────────────────────────────────
-# Spotify API views (require login)
+# Spotify API views
 # ──────────────────────────────────────────────
 
 def spotify_profile(request):
-    """Show the current user's Spotify profile."""
     sp = get_spotify_client(request)
     if not sp:
         return redirect('spotify_login')
-
     profile = sp.current_user()
     return render(request, 'music/spotify_profile.html', {'profile': profile})
 
 
+def _build_player_queue(tracks_qs):
+    queue = []
+    for t in tracks_qs:
+        audio_url = t.audio_file.url if t.audio_file else (t.preview_url or '')
+        if audio_url:
+            queue.append({
+                'id': t.id,
+                'name': t.name,
+                'artist': t.artist,
+                'cover': t.cover or '',
+                'audio_url': audio_url,
+                'duration_ms': t.duration_ms or 0,
+            })
+    return queue
+
+
+def _annotate_duration(tracks_qs):
+    result = []
+    for t in tracks_qs:
+        secs = (t.duration_ms or 0) // 1000
+        t.duration_fmt = f"{secs // 60}:{secs % 60:02d}" if secs else ""
+        result.append(t)
+    return result
+
+
 @require_GET
 def spotify_search(request):
-    """Search the local database for tracks, artists, and albums."""
-    import json
-
     query = request.GET.get('q', '').strip()
     active_tab = request.GET.get('tab', 'tracks')
-
-    tracks = Track.objects.none()
-    albums = Album.objects.none()
-    artists = Artist.objects.none()
 
     if query:
         tracks = Track.objects.filter(
@@ -81,31 +95,18 @@ def spotify_search(request):
         artists = Artist.objects.filter(
             Q(name__icontains=query) | Q(genres__icontains=query)
         )
+    else:
+        tracks = Track.objects.all()
+        albums = Album.objects.all()
+        artists = Artist.objects.all()
 
-    # Annotate each track with a formatted duration string
-    tracks_with_duration = []
-    for t in tracks:
-        secs = (t.duration_ms or 0) // 1000
-        t.duration_fmt = f"{secs // 60}:{secs % 60:02d}" if secs else ""
-        tracks_with_duration.append(t)
+    tracks_with_duration = _annotate_duration(tracks)
 
-    # All playable tracks from DB for the player queue
-    all_tracks = Track.objects.filter(
+    # Build player queue from ALL playable tracks
+    all_playable = Track.objects.filter(
         Q(audio_file__isnull=False) | Q(preview_url__isnull=False)
     ).exclude(audio_file='').exclude(preview_url='')
-
-    player_queue = []
-    for t in all_tracks:
-        audio_url = t.audio_file.url if t.audio_file else (t.preview_url or '')
-        if audio_url:
-            player_queue.append({
-                'id': t.id,
-                'name': t.name,
-                'artist': t.artist,
-                'cover': t.cover or '',
-                'audio_url': audio_url,
-                'duration_ms': t.duration_ms or 0,
-            })
+    player_queue = _build_player_queue(all_playable)
 
     return render(request, 'music/spotify_search.html', {
         'query': query,
@@ -118,37 +119,43 @@ def spotify_search(request):
 
 
 @require_GET
+def album_detail(request, album_id):
+    album = get_object_or_404(Album, id=album_id)
+    tracks = _annotate_duration(Track.objects.filter(album_ref=album))
+    player_queue = _build_player_queue(Track.objects.filter(album_ref=album))
+
+    return render(request, 'music/album_detail.html', {
+        'album': album,
+        'tracks': tracks,
+        'player_queue_json': json.dumps(player_queue),
+    })
+
+
+@require_GET
 def spotify_top_tracks(request):
-    """Get the current user's top tracks."""
     sp = get_spotify_client(request)
     if not sp:
         return JsonResponse({'error': 'Not authenticated with Spotify'}, status=401)
-
-    time_range = request.GET.get('range', 'medium_term')  # short_term / medium_term / long_term
+    time_range = request.GET.get('range', 'medium_term')
     top_tracks = sp.current_user_top_tracks(limit=20, time_range=time_range)
     return JsonResponse(top_tracks)
 
 
 @require_GET
 def spotify_recommendations(request):
-    """Get track recommendations based on seed tracks."""
     sp = get_spotify_client(request)
     if not sp:
         return JsonResponse({'error': 'Not authenticated with Spotify'}, status=401)
-
     seed_tracks = request.GET.get('seed_tracks', '').split(',')
     seed_tracks = [t.strip() for t in seed_tracks if t.strip()][:5]
-
     if not seed_tracks:
         return JsonResponse({'error': 'Provide ?seed_tracks=id1,id2'}, status=400)
-
     recommendations = sp.recommendations(seed_tracks=seed_tracks, limit=20)
     return JsonResponse(recommendations)
 
 
 @require_GET
 def spotify_new_releases(request):
-    """Get new album releases (no login required)."""
     sp = get_client_credentials_client()
     releases = sp.new_releases(limit=20)
     return JsonResponse(releases)
