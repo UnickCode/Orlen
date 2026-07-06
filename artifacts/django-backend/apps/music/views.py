@@ -55,9 +55,20 @@ def spotify_profile(request):
     return render(request, 'music/spotify_profile.html', {'profile': profile})
 
 
-def _build_player_queue(tracks_qs):
+def _annotate_duration(tracks_list):
+    result = []
+    for t in tracks_list:
+        secs = (t.duration_ms or 0) // 1000
+        t.duration_fmt = f"{secs // 60}:{secs % 60:02d}" if secs else ""
+        result.append(t)
+    return result
+
+
+def _build_player_queue(tracks_list):
+    """Build the JS player queue from the SAME list/order used to render
+    the track rows, so QUEUE indices always line up with what's on screen."""
     queue = []
-    for t in tracks_qs:
+    for t in tracks_list:
         audio_url = t.audio_file.url if t.audio_file else (t.preview_url or '')
         if audio_url:
             queue.append({
@@ -71,15 +82,6 @@ def _build_player_queue(tracks_qs):
     return queue
 
 
-def _annotate_duration(tracks_qs):
-    result = []
-    for t in tracks_qs:
-        secs = (t.duration_ms or 0) // 1000
-        t.duration_fmt = f"{secs // 60}:{secs % 60:02d}" if secs else ""
-        result.append(t)
-    return result
-
-
 @require_GET
 def spotify_search(request):
     query = request.GET.get('q', '').strip()
@@ -88,7 +90,7 @@ def spotify_search(request):
     if query:
         tracks = Track.objects.filter(
             Q(name__icontains=query) | Q(artist__icontains=query) | Q(album__icontains=query)
-        )
+        ).order_by('id')
         albums = Album.objects.filter(
             Q(title__icontains=query) | Q(artist__icontains=query)
         )
@@ -96,17 +98,16 @@ def spotify_search(request):
             Q(name__icontains=query) | Q(genres__icontains=query)
         )
     else:
-        tracks = Track.objects.all()
+        tracks = Track.objects.all().order_by('id')
         albums = Album.objects.all()
         artists = Artist.objects.all()
 
-    tracks_with_duration = _annotate_duration(tracks)
-
-    # Build player queue from ALL playable tracks
-    all_playable = Track.objects.filter(
-        Q(audio_file__isnull=False) | Q(preview_url__isnull=False)
-    ).exclude(audio_file='').exclude(preview_url='')
-    player_queue = _build_player_queue(all_playable)
+    # Materialize once so the displayed rows and the player queue are
+    # built from the exact same ordered list — this keeps Next/Prev/auto-advance
+    # in sync with what's shown on screen.
+    tracks_list = list(tracks)
+    tracks_with_duration = _annotate_duration(tracks_list)
+    player_queue = _build_player_queue(tracks_with_duration)
 
     return render(request, 'music/spotify_search.html', {
         'query': query,
@@ -121,8 +122,9 @@ def spotify_search(request):
 @require_GET
 def album_detail(request, album_id):
     album = get_object_or_404(Album, id=album_id)
-    tracks = _annotate_duration(Track.objects.filter(album_ref=album))
-    player_queue = _build_player_queue(Track.objects.filter(album_ref=album))
+    tracks_list = list(Track.objects.filter(album_ref=album).order_by('id'))
+    tracks = _annotate_duration(tracks_list)
+    player_queue = _build_player_queue(tracks)
 
     return render(request, 'music/album_detail.html', {
         'album': album,

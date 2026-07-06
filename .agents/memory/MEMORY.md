@@ -1,0 +1,2 @@
+- [Django template tags cannot span newlines](django-template-newline-tags.md) — a `{{ var|filter }}` split across a line break silently renders as literal text instead of failing.
+- [Player queue must mirror display order](player-queue-display-order.md) — build playback queues from the exact same ordered list used to render rows, not a separate query.

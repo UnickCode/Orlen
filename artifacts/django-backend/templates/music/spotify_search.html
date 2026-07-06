@@ -727,12 +727,10 @@
         <div class="content">
           {% if active_tab == 'tracks' %} {% if tracks %}
           <p class="count">
-            {% if query %}{{ tracks|length }} result{{ tracks|length|pluralize
-            }} for "{{ query }}"{% else %}{{ tracks|length }} track{{
-            tracks|length|pluralize }} in your library{% endif %}
+            {% if query %}{{ tracks|length }} result{{ tracks|length|pluralize }} for "{{ query }}"{% else %}{{ tracks|length }} track{{ tracks|length|pluralize }} in your library{% endif %}
           </p>
           <div class="track-list">
-            {% for track in tracks reversed %}
+            {% for track in tracks %}
             <div
               class="track-item"
               data-track-id="{{ track.id }}"
@@ -778,9 +776,7 @@
           </div>
           {% endif %} {% elif active_tab == 'albums' %} {% if albums %}
           <p class="count">
-            {% if query %}{{ albums|length }} result{{ albums|length|pluralize
-            }} for "{{ query }}"{% else %}{{ albums|length }} album{{
-            albums|length|pluralize }} in your library{% endif %}
+            {% if query %}{{ albums|length }} result{{ albums|length|pluralize }} for "{{ query }}"{% else %}{{ albums|length }} album{{ albums|length|pluralize }} in your library{% endif %}
           </p>
           <div class="card-grid">
             {% for album in albums %}
@@ -813,9 +809,7 @@
           </div>
           {% endif %} {% elif active_tab == 'artists' %} {% if artists %}
           <p class="count">
-            {% if query %}{{ artists|length }} result{{ artists|length|pluralize
-            }} for "{{ query }}"{% else %}{{ artists|length }} artist{{
-            artists|length|pluralize }} in your library{% endif %}
+            {% if query %}{{ artists|length }} result{{ artists|length|pluralize }} for "{{ query }}"{% else %}{{ artists|length }} artist{{ artists|length|pluralize }} in your library{% endif %}
           </p>
           <div class="card-grid">
             {% for artist in artists %}
