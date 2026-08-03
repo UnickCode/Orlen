@@ -1,0 +1,9 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "LFDpYmaskM-rFOAv9NhKj"
+uri = "file://orlen-system-architecture.png"
+type = "image"
+title = "Orlen — System Architecture"
+description = "Full system architecture diagram: Client → Django Backend → Supabase, Media, Static. Includes Spotify & YouTube API connections."
