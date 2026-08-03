@@ -7,7 +7,12 @@ from django.urls import path
 from django.shortcuts import render
 from django.http import JsonResponse
 
-from .models import Feature, Artist, Album, Track
+from .models import Feature, Artist, Album, Track, Lyrics
+
+from .models import Video
+from .youtube import get_video_details
+
+from . import views
 
 
 # ── Model admins ───────────────────────────────────────────────────────────────
@@ -41,6 +46,16 @@ class TrackAdmin(admin.ModelAdmin):
     readonly_fields = ('spotify_id', 'spotify_url', 'duration_ms', 'added_at')
     list_filter = ('added_at',)
     raw_id_fields = ('album_ref',)
+
+@admin.register(Lyrics)
+class LyricsAdmin(admin.ModelAdmin):
+    list_display = ('name', 'artist', 'track_ref', 'file', 'added_at')
+
+    search_fields = ('name', 'artist',  'track_ref')
+    
+    readonly_fields = ('id', 'added_at',)
+
+    raw_id_fields = ('track_ref',)
 
 
 # ── Custom Spotify import views ────────────────────────────────────────────────
@@ -214,3 +229,43 @@ def _patched_get_urls(self):
 
 
 admin.site.__class__.get_urls = _patched_get_urls
+
+
+@admin.register(Video)
+class VideoAdmin(admin.ModelAdmin):
+
+    def get_urls(self):
+        urls = super().get_urls()
+
+        custom_urls = [
+            path(
+                "youtube-import/",
+                self.admin_site.admin_view(views.youtube_import),
+                name="music_youtube_import",
+            ),
+        ]
+
+        return custom_urls + urls
+
+    list_display = (
+        "title",
+        "artist",
+        "category",
+        "channel",
+    )
+
+    def save_model(self, request, obj, form, change):
+
+        if obj.youtube_url:
+
+            details = get_video_details(obj.youtube_url)
+
+            if details:
+                obj.youtube_video_id = details["video_id"]
+                obj.title = details["title"]
+                obj.channel = details["channel"]
+                obj.thumbnail = details["thumbnail"]
+                obj.duration = details["duration"]
+                obj.views = details["views"]
+
+        super().save_model(request, obj, form, change)

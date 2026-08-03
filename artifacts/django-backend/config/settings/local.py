@@ -6,14 +6,16 @@ from .base import *  # noqa
 
 DEBUG = True
 
-ALLOWED_HOSTS = ['*']
+
 
 CORS_ALLOW_ALL_ORIGINS = True
 
-REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'] = [  # noqa
-    'rest_framework.renderers.JSONRenderer',
-    'rest_framework.renderers.BrowsableAPIRenderer',
+_replit_domains = [
+    d.strip()
+    for d in os.environ.get('REPLIT_DOMAINS', '').split(',')
+    if d.strip()
 ]
+
 
 INSTALLED_APPS += ['django_extensions'] if False else []  # noqa — enable by installing django-extensions
 
@@ -28,21 +30,27 @@ _replit_domains = [
     if d.strip()
 ]
 CSRF_TRUSTED_ORIGINS = (
-    # Exact domains from env — plain and with :8000
     [f'https://{d}' for d in _replit_domains]
     + [f'https://{d}:8000' for d in _replit_domains]
+    + [f'https://{d}:8080' for d in _replit_domains]
     + [
-        # Wildcard subdomains (Django 4+ supports this)
         'https://*.replit.dev',
         'https://*.replit.dev:8000',
+        'https://*.replit.dev:8080',
+
         'https://*.janeway.replit.dev',
         'https://*.janeway.replit.dev:8000',
+        'https://*.janeway.replit.dev:8080',
+
         'https://*.repl.co',
+
         'http://localhost',
         'http://localhost:8000',
         'http://127.0.0.1:8000',
     ]
 )
+
+ALLOWED_HOSTS = ['*']
 
 # Cookies must be marked secure since all traffic arrives via HTTPS proxy
 SESSION_COOKIE_SECURE = True

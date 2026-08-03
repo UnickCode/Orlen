@@ -6,7 +6,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Music App</title>
+  <title>Orlen</title>
 
   <style>
     body {
@@ -36,9 +36,16 @@
     }
 
     .nav-links a {
-      color: #bbb;
-      margin: 0 12px;
+      color: #b3b3b3;
       text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin: 0 12px;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: #fff;
     }
 
     .auth button {
@@ -69,7 +76,7 @@
       flex: 1;
     }
 
-    .hero-text h2 {
+    .hero-text h1 {
       font-size: 44px;
       margin-bottom: 10px;
     }
@@ -134,17 +141,51 @@
     section {
       padding: 40px 60px;
     }
+    
+    .section-title{
+      text-align: center;
+      font-size: 55px;
+    }
 
+    .section-discription{
+      font-size: 20px;
+      text-align: center;
+    }
+        
     .grid {
       display: flex;
-      gap: 15px;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
     }
 
     .card {
       flex: 1;
       background: #1f1f1f;
       padding: 20px;
+      margin-bottom: 100px;
       border-radius: 12px;
+      width: 70%;
+    }
+
+    .features{
+      text-align: center;
+      background: black;
+      margin-bottom: 100px;
+      font-size: 65px;
+    }
+
+    .card-title{
+      font-size: 40px;
+      
+    }
+
+    .sub-title{
+      font-size: 20px;
+    }
+
+    .card-discription{
+      font-size: 17px;
     }
 
     /* LIST ITEMS */
@@ -227,7 +268,7 @@
       .hero {
         padding: 40px 20px;
       }
-      .hero-text h2 {
+      .hero-text h1 {
         font-size: 30px;
       }
       .hero-images {
@@ -261,17 +302,16 @@
 
   <!-- NAVBAR -->
   <div class="navbar">
-    <div class="logo">My Music App</div>
+    <a class="logo" href="{% url 'index' %}">Orlen</a>
     <div class="nav-links">
-      <a href="{% url 'spotify_search' %}">Home</a>
-      <a href="#">Albums</a>
-      <a href="#">Podcasts</a>
+      <a href="{% url 'index' %}" class= "active">Home</a>
+      <a href="{% url 'spotify_search' %}">Browse</a>
       <a href="#">News</a>
     </div>
-    <div class="auth">
+    <!-- <div class="auth">
       <button>Login</button>
       <button class="signup">Sign Up</button>
-    </div>
+    </div> -->
   </div>
 
   <!-- HERO -->
@@ -279,9 +319,9 @@
 
     <!-- LEFT TEXT -->
     <div class="hero-text">
-      <h2>Music that tells a story</h2>
+      <h1>Discover the World of Orlen, Where Every Artist Has a Story and Every Album Is a Journey</h1>
       <p>
-        Discover albums as emotional journeys and podcasts where music fans explore sound, culture, and meaning.
+        Explore music through storytelling and experience albums in a way that goes beyond press play.
       </p>
     </div>
 
@@ -291,22 +331,22 @@
       <!-- LEFT COLUMN (scroll down) -->
       <div class="image-column">
         <div class="image-track left-track">
-          <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d">
-          <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e">
-          <img src="https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b">
-          <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4">
-          <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d">
+          <img src="{% static 'assets/img/orlen images/43 Things to Do in the DC Area This April.jpeg'%}">
+          <img src="{% static 'assets/img/orlen images/37365871904393248.jpeg'%}">
+          <img src="{% static 'assets/img/orlen images/81275968269885335.jpeg'%}">
+          <img src="{% static 'assets/img/orlen images/asap rocky dont be dumb.jpeg'%}">
+          <img src="{% static 'assets/img/orlen images/Clancy album cover.jpeg'%}">
         </div>
       </div>
 
       <!-- RIGHT COLUMN (scroll up) -->
       <div class="image-column">
         <div class="image-track right-track">
-          <img src="https://images.unsplash.com/photo-1485579149621-3123dd979885">
-          <img src="https://images.unsplash.com/photo-1515165562835-c4c0b6c5b93c">
-          <img src="https://images.unsplash.com/photo-1497032205916-ac775f0649ae">
-          <img src="https://images.unsplash.com/photo-1507874457470-272b3c8d8ee2">
-          <img src="https://images.unsplash.com/photo-1485579149621-3123dd979885">
+          <img src="{% static 'assets/img/orlen images/GNX Kendrick Lamar.jpeg'%}">
+          <img src="{% static 'assets/img/orlen images/Hear the world’s sounds.jpeg'%}">
+          <img src="{% static 'assets/img/orlen images/HURRY UP TOMORROW COVER ART.jpeg'%}">
+          <img src="{% static 'assets/img/orlen images/mel.jpeg'%}">
+          <img src="{% static 'assets/img/orlen images/Snoop Dogg - Wiz Khalifa.jpeg'%}">
         </div>
       </div>
 
@@ -316,53 +356,45 @@
 
   <!-- FEATURED ALBUMS -->
   <section>
-    <h2>Featured Albums</h2>
-    <div class="grid">
+
+    <h2 class ="section-title">Built for those who believe music is more than something you hear.</h2>
     
-
-        {% for album in album %}
-          <a class="card" href="{{ album.spotify_url }}" target="_blank" rel="noopener">
-            {% if album.cover %}
-              <img class="card-img" src="{{ album.cover }}" alt="{{ album.title }}">
-            {% else %}
-              <div class="card-img-placeholder">💿</div>
-            {% endif %}
-            <div class="card-title">{{ album.title }}</div>
-            
-          </a>
-        {% endfor %}
-      
-      
-    </div>
+    <p class ="section-discription">Music brings people together across generations, cultures, and experiences. It reminds us of where we've been, shapes who we are, and inspires where we're going. Explore the stories behind every album, celebrate the creativity of every artist, and join a community of listeners who believe music is meant to be felt, shared, and understood.</p>
+    
   </section>
 
-  <!-- PODCASTS -->
-  <section>
-    <h2>Podcasts</h2>
+  <section class ="features">
 
-    <div class="list-item">
-      <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4">
-      <div class="list-text">
-        <strong>Music Talks</strong>
-        <p>Fans discussing albums</p>
+    <h2>Beyond the music lies the story</h2>
+
+    <div class="grid">
+
+      <div class="card">
+
+        <!-- PODCASTS -->
+        <h3 class="card-title">YouTube</h3>
+        <h4 class="sub-title">Community Hub</h4>
+        <p class= "card-discription">Explore a world of music conversations through podcasts, album breakdowns, artist interviews, listening sessions, reactions, and fan discussions. Discover new perspectives, uncover hidden meanings, and experience the stories behind the music alongside a community that shares your passion.</p>
       </div>
-    </div>
 
-  </section>
+      <div class="card">
 
-  <!-- NEWS -->
-  <section>
-    <h2>Music News</h2>
-
-    <div class="list-item">
-      <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d">
-      <div class="list-text">
-        <strong>New Album Drop</strong>
-        <p>Latest release just dropped 🔥</p>
+         <!-- NEWS -->
+        <h3 class="card-title">The Pulse</h3>
+       
+        <p class= "card-discription">Follow every chapter of your favorite artists' journey. Read curated news from trusted music publications covering new releases, collaborations, live performances, interviews, and the stories shaping today's music culture.</p>
       </div>
+
+      
     </div>
 
+
   </section>
+
+  
+
+ 
+  
 
 </body>
 </html>
